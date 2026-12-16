@@ -142,6 +142,7 @@ const SPELLEN=[
   teaser:'Het riemboek van veerman Pier en een brief die hij nooit verstuurde. Een rustig, poëtisch spel langs de Schelde, in het land van Emile Verhaeren.'}
 ];
 
+const VERSIE='20261216b'; // ophogen bij elke update, zodat gsm's geen oude kaft of oud spel tonen
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 
@@ -170,9 +171,9 @@ let filter='Alle';
 const render=()=>{
  $('#filter').innerHTML=themas.map(t=>`<button type="button" aria-pressed="${t===filter}" data-f="${esc(t)}">${esc(t)}</button>`).join('');
  $('#list').innerHTML=SPELLEN.filter(s=>filter==='Alle'||s.theme===filter).map(s=>{
-  const v=voortgang(s),url='spellen/'+s.slug+'.html';
+  const v=voortgang(s),url='spellen/'+s.slug+'.html?v='+VERSIE;
   return `<article class="tour">
-  <a class="cover" href="${url}" tabindex="-1" aria-hidden="true"><img src="img/kaft/${s.slug}-${tijd}.jpg" alt="" loading="lazy" decoding="async" width="900" height="600">
+  <a class="cover" href="${url}" tabindex="-1" aria-hidden="true"><img src="img/kaft/${s.slug}-${tijd}.jpg?v=${VERSIE}" alt="" loading="lazy" decoding="async" width="900" height="600">
    <span class="theme">${esc(s.theme)}</span>${v?`<span class="state ${v}">${v==='done'?'Uitgespeeld':'Bezig'}</span>`:''}
    <div class="cap"><div class="town">${esc(s.town)}</div><h3>${esc(s.title)}</h3></div></a>
   <div class="body">
