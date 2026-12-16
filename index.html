@@ -20,6 +20,7 @@
 :root{color-scheme:dark;--bg:#0e2026;--deep:#0a1a1f;--card:#15363d;--card2:#1a3f47;--line:#2b5560;--ink:#f3ede4;--mut:#b6c8c8;--red:#e0283f;--brass:#d9a441;--glow:#ffd36b;--ok:#7fe0a3;--shade:rgba(0,0,0,.35)}
 :root.dag{color-scheme:light;--bg:#f3ede2;--deep:#e8dfcf;--card:#fffaf1;--card2:#fbf3e4;--line:#d6c7ae;--ink:#1f1a14;--mut:#5f574b;--red:#c8102e;--glow:#94600f;--ok:#1d7a3e;--shade:rgba(80,60,20,.16)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
@@ -82,6 +83,19 @@ details[open] summary::after{content:"–"}
 details p,details ol,details ul{margin:0 0 12px}
 details li{margin-bottom:6px}
 footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;color:var(--mut);font-size:14px}
+/* app */
+.appcard{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 6px 18px var(--shade)}
+.appcard img{width:64px;height:64px;border-radius:14px;flex:none}
+.appcard p{margin:0 0 10px}
+.appcard .btn{font-size:17px;min-height:46px}
+.dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:none;place-items:center;padding:16px}
+.dlg.on{display:grid}
+.dlg .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:100%;max-width:440px;box-shadow:0 10px 40px rgba(0,0,0,.5);display:grid;gap:12px}
+.dlg h3{font-size:28px}
+.dlg p{margin:0}
+.btn.coffee{background:#ffdd00;color:#1a1200;box-shadow:0 3px 0 #b39b00}
+.btn.full{width:100%}
+.small{font-size:14px;color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:var(--card2);border:2px solid var(--brass);border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;max-width:calc(100% - 32px)}
 #toast.on{display:block}
 </style>
@@ -101,6 +115,14 @@ footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center
     <div id="list" class="tours"></div>
   </section>
 
+  <section aria-labelledby="h-app">
+    <h2 id="h-app">De app</h2>
+    <div class="appcard"><img src="img/app-icoon.png" alt="">
+      <div><p>Met de City Escape-app voor Android bewaar je spellen op je gsm en speel je ook zonder internet.</p>
+      <button type="button" class="btn" id="appbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download de app</button></div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-hulp">
     <h2 id="h-hulp">Goed om te weten</h2>
     <details><summary>Hoe werkt een spel?</summary>
@@ -114,11 +136,19 @@ footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center
     <details><summary>Veilig spelen</summary>
       <p>Kijk niet op je scherm terwijl je oversteekt, blijf bij elkaar en let op langs het water. Lees bij elk spel eerst de korte uitleg voor je vertrekt.</p></details>
     <details><summary>Met meerdere groepen spelen</summary>
-      <p>Elke groep opent het spel op een eigen gsm. Tik bij een spel op <b>Delen</b> om de link via WhatsApp of mail door te sturen. Heb je de City Escape-app, plak de link dan bij <b>Spel toevoegen</b>, dan speel je ook zonder internet.</p></details>
+      <p>Elke groep opent het spel op een eigen gsm. Tik bij een spel op <b>Delen</b> om de link via WhatsApp of mail door te sturen. Heb je de City Escape-app (zie hierboven), plak de link dan bij <b>Spel toevoegen</b>, dan speel je ook zonder internet.</p></details>
   </section>
 </main>
 <footer>City Escape · Barlow-lettertype onder SIL Open Font License</footer>
 <div id="toast" role="status" aria-live="polite"></div>
+<div class="dlg" id="appdlg" role="dialog" aria-modal="true" aria-labelledby="appt"><div class="box">
+  <h3 id="appt">Fijn dat je de app wil!</h3>
+  <p>City Escape is gratis. Vind je de spellen leuk, trakteer me dan op een koffie. Zo kan ik nieuwe spellen blijven maken.</p>
+  <a class="btn coffee full" id="coffee" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>Trakteer op een koffie</a>
+  <a class="btn full" id="apkdl" href="app/CityEscape.apk" download="CityEscape.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download de app (2,2 MB)</a>
+  <p class="small">Alleen voor Android. Open het bestand na het downloaden en sta toe dat je browser apps installeert. Op een iPhone speel je gewoon hier in de browser.</p>
+  <button type="button" class="btn alt full" id="dlgx">Sluiten</button>
+</div></div>
 
 <script>
 const SPELLEN=[
@@ -142,7 +172,7 @@ const SPELLEN=[
   teaser:'Het logboek van veerman Pier en een brief die hij nooit verstuurde. Een rustig, poëtisch spel langs de Schelde, in het land van Emile Verhaeren.'}
 ];
 
-const VERSIE='20261216e'; // ophogen bij elke update, zodat gsm's geen oude kaft of oud spel tonen
+const VERSIE='20261216f'; // ophogen bij elke update, zodat gsm's geen oude kaft of oud spel tonen
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 
@@ -192,6 +222,15 @@ document.addEventListener('click',async e=>{
  if(navigator.share){try{await navigator.share({title:s.title+' · City Escape',text:s.teaser,url})}catch(err){}return}
  try{await navigator.clipboard.writeText(url);toast('Link gekopieerd')}catch(err){prompt('Kopieer deze link',url)}
 });
+// Buy Me a Coffee-link van Glenn; leeg = koffieknop verborgen.
+const KOFFIE='';
+const dlgEl=$('#appdlg');
+if(KOFFIE)$('#coffee').href=KOFFIE;else $('#coffee').hidden=true;
+$('#appbtn').onclick=()=>{dlgEl.classList.add('on');(KOFFIE?$('#coffee'):$('#apkdl')).focus()};
+const sluit=()=>{dlgEl.classList.remove('on');$('#appbtn').focus()};
+$('#dlgx').onclick=sluit;dlgEl.addEventListener('click',e=>{if(e.target===dlgEl)sluit()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlgEl.classList.contains('on'))sluit()});
+$('#apkdl').addEventListener('click',()=>setTimeout(()=>{sluit();toast('Download gestart')},300));
 window.addEventListener('pageshow',render);
 render();
 </script>
