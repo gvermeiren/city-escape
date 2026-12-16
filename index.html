@@ -222,8 +222,8 @@ document.addEventListener('click',async e=>{
  if(navigator.share){try{await navigator.share({title:s.title+' · City Escape',text:s.teaser,url})}catch(err){}return}
  try{await navigator.clipboard.writeText(url);toast('Link gekopieerd')}catch(err){prompt('Kopieer deze link',url)}
 });
-// Buy Me a Coffee-link van Glenn; leeg = koffieknop verborgen.
-const KOFFIE='';
+// Koffielink van Glenn (Ko-fi, zelfde als op de avonturen-site); leeg = koffieknop verborgen.
+const KOFFIE='https://ko-fi.com/glennv77';
 const dlgEl=$('#appdlg');
 if(KOFFIE)$('#coffee').href=KOFFIE;else $('#coffee').hidden=true;
 $('#appbtn').onclick=()=>{dlgEl.classList.add('on');(KOFFIE?$('#coffee'):$('#apkdl')).focus()};
