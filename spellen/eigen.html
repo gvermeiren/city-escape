@@ -890,14 +890,15 @@ render();
 </script>
 <script>
 /* AR-opdracht voor eigen spellen: een voorwerp zweeft in het camerabeeld.
-   Een stap met st.ar = {o:'🗝️', tx:'aanwijzing', img:'data:…'?, dir:graden?} krijgt een knop "Open de AR-camera".
+   Een stap met st.ar = {o:'🗝️', tx:'aanwijzing', img:'data:…'?, dir:graden?, fig:true?, g:{tx,q}?, x:{tx,q}?} krijgt een knop "Open de AR-camera".
+   fig: vrijstaande figuur (transparante achtergrond) zonder rond kader. g/x: tekst per niveau.
    De spelers draaien rond tot ze het voorwerp zien en tikken erop: dan verschijnt de aanwijzing.
    Zonder camera of bewegingssensor: een getekende achtergrond, en vegen om rond te kijken. */
 (()=>{
  const T=window.__TOUR;if(!T)return;
  const KEY='cityescape-'+T.id,ARK=KEY+'-ar';
  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const st=()=>{try{const S=JSON.parse(localStorage.getItem(KEY));if(!S||S.phase!=='room')return null;const r=T.rooms[S.i];const s=r&&r.steps[S.step];return s&&s.ar?{s,k:S.i+'-'+S.step}:null}catch(e){return null}};
+ const st=()=>{try{const S=JSON.parse(localStorage.getItem(KEY));if(!S||S.phase!=='room')return null;const r=T.rooms[S.i];const s=r&&r.steps[S.step];return s&&s.ar?{s,k:S.i+'-'+S.step,a:Object.assign({},s.ar,s.ar[S.lvl]||{})}:null}catch(e){return null}};
  const seen=()=>{try{return JSON.parse(localStorage.getItem(ARK))||{}}catch(e){return {}}};
  const mark=k=>{const v=seen();v[k]=1;try{localStorage.setItem(ARK,JSON.stringify(v))}catch(e){}};
  const css=document.createElement('style');css.textContent=`
@@ -911,6 +912,8 @@ render();
  #ar .obj{position:absolute;left:0;top:0;width:150px;height:150px;margin:-75px 0 0 -75px;border:0;padding:0;background:radial-gradient(circle,rgba(255,211,107,.55),rgba(255,211,107,0) 68%);border-radius:50%;cursor:pointer;display:grid;place-items:center;will-change:transform}
  #ar .obj span{font-size:84px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));animation:arbob 2.4s ease-in-out infinite}
  #ar .obj img{width:110px;height:110px;object-fit:cover;border-radius:50%;border:4px solid #ffd36b;animation:arbob 2.4s ease-in-out infinite}
+ #ar .obj.fig{width:200px;height:200px;margin:-100px 0 0 -100px;background:radial-gradient(circle,rgba(255,211,107,.35),rgba(255,211,107,0) 70%)}
+ #ar .obj.fig img{width:180px;height:180px;object-fit:contain;border:0;border-radius:0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
  @keyframes arbob{50%{transform:translateY(-12px) rotate(6deg)}}
  #ar .top{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:linear-gradient(rgba(0,0,0,.65),transparent);color:#fff;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;font-weight:700}
  #ar .top p{margin:0;text-shadow:0 1px 4px #000}
@@ -934,9 +937,9 @@ render();
   pijl.textContent=zicht?'':d>0?'›':'‹';pijl.style.left=d>0?'':'12px';pijl.style.right=d>0?'12px':'';
   document.getElementById('arhint').textContent=zicht?'Tik op het voorwerp':sensor?'Draai rond met je gsm':'Veeg om rond te kijken';
   raf=requestAnimationFrame(loop)};
- const open=async c=>{cur=c;const a=c.s.ar;h0=null;head=null;sensor=false;virt=0;
+ const open=async c=>{cur=c;const a=c.a;h0=null;head=null;sensor=false;virt=0;
   target=a.dir!=null?Number(a.dir):[110,-120,160,-80,200][(c.k.length+c.k.charCodeAt(0))%5];
-  obj.innerHTML=a.img&&/^data:image\/(jpeg|png|webp);base64,/.test(a.img)?`<img src="${a.img}" alt="">`:`<span>${esc(a.o||'🗝️')}</span>`;
+  obj.classList.toggle('fig',!!(a.fig&&a.img));obj.innerHTML=a.img&&/^data:image\/(jpeg|png|webp);base64,/.test(a.img)?`<img src="${a.img}" alt="">`:`<span>${esc(a.o||'🗝️')}</span>`;
   document.getElementById('artxt').textContent=a.q||'Kijk rond. Ergens zweeft iets.';
   document.getElementById('arcard').classList.remove('on');ov.classList.add('on');document.body.style.overflow='hidden';
   try{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)await D.requestPermission().catch(()=>{})}catch(e){}
@@ -947,7 +950,7 @@ render();
  ov.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,v:virt}});
  ov.addEventListener('pointermove',e=>{if(!drag||sensor)return;virt=drag.v-(e.clientX-drag.x)*60/innerWidth});
  ov.addEventListener('pointerup',()=>{drag=null});
- obj.addEventListener('click',()=>{if(!cur)return;mark(cur.k);const c=document.getElementById('arcard');c.innerHTML=`<p><b>Gevonden!</b></p><p>${esc(cur.s.ar.tx||'')}</p><button type="button" class="btn" data-ar="x">Terug naar de opdracht</button>`;c.classList.add('on');c.querySelector('button').focus()});
+ obj.addEventListener('click',()=>{if(!cur)return;mark(cur.k);const c=document.getElementById('arcard');c.innerHTML=`<p><b>Gevonden!</b></p><p>${esc(cur.a.tx||'')}</p><button type="button" class="btn" data-ar="x">Terug naar de opdracht</button>`;c.classList.add('on');c.querySelector('button').focus()});
  ov.addEventListener('click',e=>{if(e.target.closest('[data-ar=x]'))close()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
  /* knop in de opdracht */
