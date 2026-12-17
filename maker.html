@@ -189,6 +189,13 @@ footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center
       <ul><li><b>Vraag met antwoord</b>: de spelers typen een woord of zin. Hoofdletters, accenten en spaties tellen niet. Geef gerust een paar antwoorden die ook goed zijn.</li>
       <li><b>Cijferslot</b> en <b>letterslot</b>: een hangslot met 1 tot 6 draaiwielen.</li>
       <li><b>Meerkeuze</b>: de spelers tikken het juiste antwoord aan.</li>
+      <li><b>Geheimschrift</b>: je boodschap verschijnt versleuteld. De spelers krijgen een cijferschijf en moeten de sleutelletter vinden, bijvoorbeeld in je verhaal of een hint.</li>
+      <li><b>Morsecode</b>: de gsm piept een woord in morse, met een morsetabel bij de vondsten.</li>
+      <li><b>Spiegelschrift</b>: je tekst staat gespiegeld op het scherm.</li>
+      <li><b>Op volgorde leggen</b> en <b>koppels maken</b>: kaartjes schuiven of twee aan twee verbinden.</li>
+      <li><b>Kleurcode kraken</b>: na elke poging zien de spelers hoeveel kleuren juist staan. Geef in de opdracht een paar aanwijzingen.</li>
+      <li><b>Kompasrichting</b>: de spelers richten hun gsm de juiste kant op, of kiezen op een windroos.</li>
+      <li><b>Foto-opdracht</b>: de spelers nemen een foto, die op het eindscherm verschijnt.</li>
       <li><b>Kijkopdracht</b>: elk antwoord is goed, bijvoorbeeld "Wat zien jullie boven de deur?". Telt niet mee voor de punten.</li>
       <li>Met <b>Moeilijker voor Expert</b> geef je een tweede versie van de opdracht. Dan kiezen de spelers bij de start tussen Gezin en Expert.</li></ul></details>
     <details class="help"><summary>Link of bestand?</summary>
@@ -222,9 +229,11 @@ $('#kop').src='img/kop-'+(dag?'dag':'avond')+'.jpg';
 
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)};
 
-const TYPES=[['vraag','Vraag met antwoord'],['cijfers','Cijferslot'],['letters','Letterslot'],['keuze','Meerkeuze'],['kijk','Kijkopdracht (elk antwoord goed)']];
+const TYPES=[['vraag','Vraag met antwoord'],['cijfers','Cijferslot'],['letters','Letterslot'],['keuze','Meerkeuze'],['geheim','Geheimschrift (met cijferschijf)'],['morse','Morsecode'],['spiegel','Spiegelschrift'],['volgorde','Op volgorde leggen'],['koppels','Koppels maken'],['kleur','Kleurcode kraken'],['kompas','Kompasrichting'],['kijk','Kijkopdracht (elk antwoord goed)'],['foto','Foto-opdracht']];
+const KLEUR=[['R','rood','#d7263d'],['G','groen','#2e9e4f'],['B','blauw','#2a62c9'],['Y','geel','#f2c230'],['P','paars','#8e44ad'],['O','oranje','#f07f1a']];
+const ROOS=[[0,'Noord'],[45,'Noordoost'],[90,'Oost'],[135,'Zuidoost'],[180,'Zuid'],[225,'Zuidwest'],[270,'West'],[315,'Noordwest']];
 const TEKENING=[['stad','Straat met huizen'],['plein','Plein met stadhuis'],['kerk','Kerk'],['park','Park'],['water','Water met brug'],['bos','Bos'],['dorp','Dorp'],['kasteel','Kasteel'],['molen','Molen'],['haven','Haven']];
-const nieuwePost=()=>({n:'',la:null,lo:null,r:'',te:'',st:'',sc:'stad',ty:'vraag',q:'',a:'',al:'',op:['','',''],h:['',''],rw:'',x:{q:'',a:'',al:'',op:[],h:['','']}});
+const nieuwePost=()=>({n:'',la:null,lo:null,r:'',te:'',st:'',sc:'stad',ty:'vraag',q:'',a:'',al:'',msg:'',key:'D',lst:'',op:['','',''],h:['',''],rw:'',x:{q:'',a:'',al:'',msg:'',op:[],h:['','']}});
 const leeg=()=>({v:1,t:'',w:'',s:'',i:'',o:'',dt:'',rad:'50',img:'',p:[nieuwePost(),nieuwePost(),nieuwePost()]});
 const heel=d=>{const D=Object.assign(leeg(),d||{});D.p=(Array.isArray(D.p)&&D.p.length?D.p:leeg().p).map(p=>{const q=Object.assign(nieuwePost(),p);q.x=Object.assign(nieuwePost().x,p.x||{});q.h=[0,1].map(i=>(q.h||[])[i]||'');q.x.h=[0,1].map(i=>(q.x.h||[])[i]||'');if(!Array.isArray(q.op))q.op=['','',''];return q});return D};
 
@@ -256,13 +265,24 @@ const antwoordHtml=(i,pre)=>{const p=D.p[i],ty=p.ty,o=pre?p.x:p,kp=pre?'x.':'';
  if(ty==='keuze'){const op=(o.op&&o.op.length?o.op:pre?['','','']:o.op);if(pre&&!o.op.length)o.op=['','',''];
   return `<label class="f">Antwoorden <span class="small">(duid het juiste aan)</span></label><div class="opts">${(o.op).map((v,j)=>`<div class="opt"><input type="radio" name="juist${i}${pre?'x':''}" value="${j}" data-p="${i}" data-k="${kp}a" ${String(o.a===''?0:o.a)===String(j)?'checked':''} aria-label="Antwoord ${j+1} is juist"><input type="text" data-p="${i}" data-k="${kp}op.${j}" maxlength="80" placeholder="Antwoord ${j+1}" value="${esc(v)}"></div>`).join('')}</div>
   <div class="row" style="margin-top:6px">${o.op.length<5?`<button type="button" class="btn alt sm" data-opt="${i}" data-x="${pre?1:0}">+ antwoord</button>`:''}${o.op.length>2?`<button type="button" class="btn alt sm" data-optweg="${i}" data-x="${pre?1:0}">− antwoord</button>`:''}</div>`}
+ const tekstAnt=`<div class="two"><div>${V(i,kp+'a','Antwoord','bv. Rubens',80)}</div><div>${V(i,kp+'al','Ook goed <span class="small">(gescheiden door komma\'s)</span>','bv. Peter Paul Rubens, PP Rubens',200)}</div></div>`;
+ if(ty==='geheim')return V(i,kp+'msg','Geheime boodschap <span class="small">(de spelers zien ze versleuteld en ontcijferen ze met de cijferschijf)</span>','bv. ZOEK DE LEEUW BOVEN DE DEUR',300,2)+(pre?'':`<label class="f" for="p${i}key">Sleutelletter <span class="small">(binnen-A onder deze letter; vertel ze in het verhaal of een hint)</span></label><select id="p${i}key" data-p="${i}" data-k="key">${'BCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<option ${p.key===c?'selected':''}>${c}</option>`).join('')}</select>`)+tekstAnt;
+ if(ty==='spiegel')return V(i,kp+'msg','Tekst in spiegelschrift <span class="small">(de spelers zien ze gespiegeld)</span>','bv. Het antwoord is de naam van de brug',300,2)+tekstAnt;
+ if(ty==='morse')return V(i,kp+'a','Woord in morse <span class="small">(alleen letters; tot 6 letters wordt het een letterslot)</span>','bv. KLOK',20,0,'autocapitalize="characters"');
+ if(pre&&['volgorde','koppels','kleur','kompas','foto'].includes(ty))return '<p class="small" style="margin:8px 0 0">Bij deze puzzel blijft de oplossing voor Expert dezelfde. Je kan wel een moeilijkere opdracht en andere hints schrijven.</p>';
+ if(ty==='volgorde')return V(i,'lst','De kaartjes <span class="small">(één per regel, in de juiste volgorde, 2 tot 8; het spel schudt ze)</span>','1585: de val van Antwerpen\n1640: Rubens sterft\n1830: België wordt onafhankelijk',800,4);
+ if(ty==='koppels')return V(i,'lst','De koppels <span class="small">(één per regel: links = rechts, 2 tot 8)</span>','Rubens = schilder\nVondel = dichter\nPlantin = drukker',800,4);
+ if(ty==='kleur'){const c=String(p.a||'');return `<label class="f">De kleurcode <span class="small">(3 tot 5 kleuren; na elke poging zien de spelers hoeveel er juist staan)</span></label><div class="row" style="margin-top:0">${[0,1,2,3,4].map(j=>`<select data-kleur="${i}" data-j="${j}" aria-label="Kleur ${j+1}" style="width:auto;flex:1 1 90px"><option value="">${j<3?'kies':'(geen)'}</option>${KLEUR.map(([k,n])=>`<option value="${k}" ${c[j]===k?'selected':''}>${n}</option>`).join('')}</select>`).join('')}</div>`}
+ if(ty==='kompas')return `<label class="f" for="p${i}a">Juiste richting</label><select id="p${i}a" data-p="${i}" data-k="a">${ROOS.map(([g,n])=>`<option value="${g}" ${String(p.a||0)===String(g)?'selected':''}>${n}</option>`).join('')}</select><p class="small" style="margin:6px 0 0">De spelers richten hun gsm (of kiezen op een windroos). Laat de richting volgen uit het verhaal, bv. "kijk naar waar de zon opkomt".</p>`;
+ if(ty==='foto')return '<p class="small" style="margin:8px 0 0">De spelers nemen een foto met hun gsm. Die blijft op hun gsm en komt op het eindscherm. Telt niet mee voor de punten.</p>';
  if(ty==='cijfers')return V(i,kp+'a','Code <span class="small">(1 tot 6 cijfers)</span>','bv. 1832',6,0,'inputmode="numeric" pattern="[0-9]*"');
  if(ty==='letters')return V(i,kp+'a','Woord <span class="small">(1 tot 6 letters)</span>','bv. SLEUTEL is te lang, SLOT kan',6,0,'autocapitalize="characters"');
  if(ty==='kijk')return V(i,kp+'a','Wat verwacht je? <span class="small">(optioneel, wordt getoond als laatste hint)</span>','bv. een leeuw met een zwaard',120);
- return `<div class="two"><div>${V(i,kp+'a','Antwoord','bv. Rubens',80)}</div><div>${V(i,kp+'al','Ook goed <span class="small">(gescheiden door komma\'s)</span>','bv. Peter Paul Rubens, PP Rubens',200)}</div></div>`};
+ return tekstAnt};
 
-const vraagLbl={vraag:'Vraag',cijfers:'Opdracht',letters:'Opdracht',keuze:'Vraag',kijk:'Opdracht'};
-const postHtml=(p,i)=>{const fin=i===D.p.length-1,nm=fin?'Finale':String(i+1),hasx=!!(p.x&&(p.x.q||p.x.a||(p.x.op||[]).some(Boolean)));
+const vraagLbl={vraag:'Vraag',keuze:'Vraag'};
+const VB={cijfers:'bv. Tel de ramen op de eerste verdieping en zet dat getal achter het bouwjaar op de gevel.',kijk:'bv. Wat staat er boven de deur?',geheim:'bv. Tante Mie liet een versleuteld briefje achter. De sleutel is de eerste letter van deze straat.',morse:'bv. De klok van de toren tikt een woord in morse.',spiegel:'bv. Op de achterkant van de kaart staat iets in spiegelschrift.',volgorde:'bv. Leg de gebeurtenissen op deze plek in de juiste volgorde.',koppels:'bv. Welk beeld hoort bij welk beroep?',kleur:'bv. De luiken hebben vier kleuren. De eerste is de kleur van de voordeur.',kompas:'bv. In welke richting kijkt het standbeeld?',foto:'bv. Neem een groepsfoto en doe het standbeeld na.'};
+const postHtml=(p,i)=>{const fin=i===D.p.length-1,nm=fin?'Finale':String(i+1),hasx=!!(p.x&&(p.x.q||p.x.a||p.x.msg||(p.x.op||[]).some(Boolean)));
  return `<article class="card post${fin?' fin':''}" id="post${i}" aria-label="${fin?'Finale':'Post '+(i+1)}">
  <div class="kop"><span class="num">${nm}</span><input type="text" id="p${i}n" data-p="${i}" data-k="n" maxlength="60" placeholder="${fin?'Naam van de finaleplek':'Naam van de plek, bv. De oude brug'}" value="${esc(p.n)}" aria-label="Naam van ${fin?'de finale':'post '+(i+1)}">
  <span class="tools"><button type="button" data-mv="${i}" data-d="-1" aria-label="Naar boven" ${i?'':'disabled'}>↑</button><button type="button" data-mv="${i}" data-d="1" aria-label="Naar beneden" ${fin?'disabled':''}>↓</button><button type="button" data-weg="${i}" aria-label="Verwijder deze post" ${D.p.length<=2?'disabled':''}>✕</button></span></div>
@@ -272,12 +292,12 @@ const postHtml=(p,i)=>{const fin=i===D.p.length-1,nm=fin?'Finale':String(i+1),ha
  <div class="two"><div><label class="f" for="p${i}sc">Tekening</label><select id="p${i}sc" data-p="${i}" data-k="sc">${TEKENING.map(([k,l])=>`<option value="${k}" ${p.sc===k?'selected':''}>${l}</option>`).join('')}</select></div>
  <div><label class="f">Of een eigen foto</label><div class="foto">${fotoHtml(p.img,i)}</div></div></div>
  <div class="opdr"><label class="f" for="p${i}ty">Soort opdracht</label><select id="p${i}ty" data-p="${i}" data-k="ty" data-herteken>${TYPES.map(([k,l])=>`<option value="${k}" ${p.ty===k?'selected':''}>${l}</option>`).join('')}</select>
- ${V(i,'q',vraagLbl[p.ty]||'Vraag',p.ty==='cijfers'?'bv. Tel de ramen op de eerste verdieping en zet dat getal achter het bouwjaar op de gevel.':p.ty==='kijk'?'bv. Wat staat er boven de deur?':'bv. Welke schilder staat hier op een sokkel?',600,2)}
+ ${V(i,'q',vraagLbl[p.ty]||'Opdracht',VB[p.ty]||'bv. Welke schilder staat hier op een sokkel?',600,2)}
  ${antwoordHtml(i,false)}
  <div class="two"><div>${V(i,'h.0','Hint 1','Een duwtje in de goede richting',200)}</div><div>${V(i,'h.1','Hint 2','Verklapt al bijna alles',200)}</div></div>
  <details class="x" ${hasx?'open':''}><summary>Moeilijker voor Expert (optioneel)</summary>
   <p class="small" style="margin:0">Laat leeg wat hetzelfde blijft. Vul je dit bij minstens één post in, dan kiezen de spelers bij de start tussen Gezin en Expert.</p>
-  ${V(i,'x.q',(vraagLbl[p.ty]||'Vraag')+' voor Expert','Dezelfde plek, een moeilijkere vraag',600,2)}
+  ${V(i,'x.q',(vraagLbl[p.ty]||'Opdracht')+' voor Expert','Dezelfde plek, een moeilijkere vraag',600,2)}
   ${antwoordHtml(i,true)}
   <div class="two"><div>${V(i,'x.h.0','Hint 1 voor Expert','',200)}</div><div>${V(i,'x.h.1','Hint 2 voor Expert','',200)}</div></div>
  </details></div>
@@ -288,8 +308,8 @@ const tekenPosten=()=>{$('#posten').innerHTML=D.p.map(postHtml).join('');tekenCh
 document.addEventListener('input',e=>{const el=e.target.closest('[data-p][data-k]');if(!el)return;const i=+el.dataset.p,k=el.dataset.k;
  let v=el.value;if(el.type==='radio')v=+v;zet(i,k,v);bewaar();
  if(k==='n'){tekenChips();tekenSpelden()}
- if(el.hasAttribute('data-herteken')){const p=D.p[i];if(p.ty==='keuze'&&(!p.op||p.op.length<2))p.op=['','',''];p.a=p.ty==='keuze'?0:'';p.x.a='';const y=scrollY;tekenPosten();scrollTo(0,y);$('#p'+i+'ty').focus()}});
-document.addEventListener('change',async e=>{const f=e.target.closest('[data-foto]');if(f){const file=f.files&&f.files[0];if(!file)return;
+ if(el.hasAttribute('data-herteken')){const p=D.p[i];if(p.ty==='keuze'&&(!p.op||p.op.length<2))p.op=['','',''];p.a=p.ty==='keuze'?0:p.ty==='kompas'?'0':'';p.x.a='';const y=scrollY;tekenPosten();scrollTo(0,y);$('#p'+i+'ty').focus()}});
+document.addEventListener('change',async e=>{const kl=e.target.closest('[data-kleur]');if(kl){const i=+kl.dataset.kleur;D.p[i].a=[...document.querySelectorAll(`[data-kleur="${i}"]`)].map(x=>x.value).join('');bewaar();return}const f=e.target.closest('[data-foto]');if(f){const file=f.files&&f.files[0];if(!file)return;
   try{const src=await verklein(file,f.dataset.foto==='start'?1200:1000);if(f.dataset.foto==='start'){D.img=src;tekenStart()}else{D.p[+f.dataset.foto].img=src;tekenPosten()}bewaar()}catch(err){toast('Deze foto kan ik niet openen.')}return}
  if(e.target.id==='openfile'){const file=e.target.files[0];if(!file)return;const txt=await file.text();const d=uitHtml(txt)||uitLink(txt);e.target.value='';if(!d){toast('In dit bestand zit geen spel uit de maker.');return}open(d)}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-fotoweg]');if(!b)return;const d=b.dataset;
@@ -335,8 +355,14 @@ $('#hier').onclick=()=>{if(!navigator.geolocation||!kaart){toast('Je locatie is 
 const fouten=()=>{const f=[];if(!D.t.trim())f.push('Geef je spel een titel.');
  D.p.forEach((p,i)=>{const w=naam(i)+(p.n?' ('+p.n+')':'');
   if(p.la==null)f.push(w+': zet de plek op de kaart.');
-  if(!String(p.q).trim())f.push(w+': schrijf de opdracht.');
-  if(p.ty==='vraag'&&!String(p.a).trim())f.push(w+': vul het antwoord in.');
+  if(!String(p.q).trim()&&!['geheim','spiegel','morse'].includes(p.ty))f.push(w+': schrijf de opdracht.');
+  if(['vraag','geheim','spiegel'].includes(p.ty)&&!String(p.a).trim())f.push(w+': vul het antwoord in.');
+  if(['geheim','spiegel'].includes(p.ty)&&!String(p.msg||'').trim())f.push(w+': schrijf de tekst die versleuteld of gespiegeld wordt.');
+  if(p.ty==='morse'&&!/^[A-Za-z]{1,12}$/.test(String(p.a).trim()))f.push(w+': het morsewoord moet 1 tot 12 letters zijn, zonder spaties of accenten.');
+  const rij=String(p.lst||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(p.ty==='volgorde'&&(rij.length<2||rij.length>8))f.push(w+': geef 2 tot 8 kaartjes, één per regel.');
+  if(p.ty==='koppels'&&(rij.filter(x=>/.\s*=\s*./.test(x)).length<2||rij.length>8||rij.some(x=>!/.\s*=\s*./.test(x))))f.push(w+': geef 2 tot 8 koppels, één per regel, met een = ertussen.');
+  if(p.ty==='kleur'&&String(p.a||'').length<3)f.push(w+': kies minstens 3 kleuren voor de code.');
   if(p.ty==='cijfers'&&!/^\d{1,6}$/.test(String(p.a).trim()))f.push(w+': de code moet 1 tot 6 cijfers zijn.');
   if(p.ty==='letters'&&!/^[A-Za-z]{1,6}$/.test(String(p.a).trim()))f.push(w+': het woord moet 1 tot 6 letters zijn, zonder spaties of accenten.');
   if(p.ty==='keuze'&&(p.op||[]).filter(s=>String(s).trim()).length<2)f.push(w+': geef minstens twee antwoorden.');
@@ -346,11 +372,12 @@ const fouten=()=>{const f=[];if(!D.t.trim())f.push('Geef je spel een titel.');
 /* compact: lege velden en de Expert-versie weglaten als die leeg is; keuze-opties zonder tekst eruit */
 const compact=(metFoto)=>{const o={v:1};['t','w','s','i','o','dt'].forEach(k=>{if(String(D[k]||'').trim())o[k]=String(D[k]).trim()});if(D.rad&&D.rad!=='50')o.rad=+D.rad;if(metFoto&&D.img)o.img=D.img;
  o.p=D.p.map(p=>{const q={};['n','r','te','st','q','al','rw'].forEach(k=>{if(String(p[k]||'').trim())q[k]=String(p[k]).trim()});q.la=p.la;q.lo=p.lo;q.sc=p.sc;q.ty=p.ty;
+  if(['geheim','spiegel'].includes(p.ty)&&String(p.msg||'').trim())q.msg=String(p.msg).trim();if(p.ty==='geheim')q.key=p.key||'D';if(['volgorde','koppels'].includes(p.ty))q.lst=String(p.lst||'').trim();
   if(p.ty==='keuze'){const keep=(p.op||[]).map((s,j)=>[String(s).trim(),j]).filter(x=>x[0]);q.op=keep.map(x=>x[0]);q.a=Math.max(0,keep.findIndex(x=>x[1]===(+p.a||0)))}else if(String(p.a).trim())q.a=String(p.a).trim();
   const h=(p.h||[]).map(s=>String(s).trim()).filter(Boolean);if(h.length)q.h=h;if(metFoto&&p.img)q.img=p.img;
-  const x=p.x||{},xq={};if(String(x.q||'').trim())xq.q=String(x.q).trim();
+  const x=p.x||{},xq={};if(String(x.q||'').trim())xq.q=String(x.q).trim();if(['geheim','spiegel'].includes(p.ty)&&String(x.msg||'').trim())xq.msg=String(x.msg).trim();
   if(p.ty==='keuze'){const keep=(x.op||[]).map((s,j)=>[String(s).trim(),j]).filter(y=>y[0]);if(keep.length>=2){xq.op=keep.map(y=>y[0]);xq.a=Math.max(0,keep.findIndex(y=>y[1]===(+x.a||0)))}}
-  else if(String(x.a||'').trim()){xq.a=String(x.a).trim();if(String(x.al||'').trim())xq.al=String(x.al).trim()}
+  else if(!['volgorde','koppels','kleur','kompas','foto'].includes(p.ty)&&String(x.a||'').trim()){xq.a=String(x.a).trim();if(String(x.al||'').trim())xq.al=String(x.al).trim()}
   const xh=(x.h||[]).map(s=>String(s).trim()).filter(Boolean);if(xh.length)xq.h=xh;if(Object.keys(xq).length)q.x=xq;
   return q});return o};
 const spelLink=()=>new URL(SPELER,location.href).href+'#spel='+LZString.compressToEncodedURIComponent(JSON.stringify(compact(false)));

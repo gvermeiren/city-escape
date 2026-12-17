@@ -265,19 +265,25 @@ const EIGEN_TOUR=(D=>{
  const lines=v=>str(v).split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
  const foto=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
  const num=v=>{const n=Number(v);return isFinite(n)?n:null};
+ const seed=t=>{let h=7;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),2654435761);return h>>>0};
+ const shuffle=(arr,sd)=>{let x=sd||1;for(let i=arr.length-1;i>0;i--){x=Math.imul(x^(x>>>15),2246822519)+12345>>>0;const j=x%(i+1);[arr[i],arr[j]]=[arr[j],arr[i]]}return arr};
+ const KLEUR={R:'#d7263d',G:'#2e9e4f',B:'#2a62c9',Y:'#f2c230',P:'#8e44ad',O:'#f07f1a'},KLEURNAAM={R:'rood',G:'groen',B:'blauw',Y:'geel',P:'paars',O:'oranje'};
+ const ROOS=['het noorden','het noordoosten','het oosten','het zuidoosten','het zuiden','het zuidwesten','het westen','het noordwesten'];
  const SC=['stad','plein','kerk','park','water','bos','dorp','kasteel','molen','haven'];
  /* id volgt uit de inhoud, zodat elk spel zijn eigen voortgang heeft */
  let h=2166136261;const js=JSON.stringify([D.t,D.w,D.p.map(p=>[p.n,p.la,p.lo,p.a,p.ty])]);
  for(let i=0;i<js.length;i++){h^=js.charCodeAt(i);h=Math.imul(h,16777619)}
  const id='eigen-'+(h>>>0).toString(36);
- const expert=D.p.some(p=>p.x&&(str(p.x.q)||str(p.x.a)||(p.x.op||[]).length));
+ const expert=D.p.some(p=>p.x&&(str(p.x.q)||str(p.x.a)||str(p.x.msg)||(p.x.op||[]).length));
  const step=(p,fin)=>{
   const one=o=>{
    const ty=o.ty;const q=str(o.q);const a=str(o.a);
    const hints=(o.h||[]).map(str).filter(Boolean).slice(0,2);
+   const letters=v=>str(v).toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');
+   const tekst=()=>{const al=str(o.al).split(/[,;]|\bof\b/).map(s=>s.trim()).filter(Boolean);return {type:'text',ans:[a].concat(al).filter(Boolean)}};
    let s;
    if(ty==='cijfers'||ty==='letters'){
-    const ans=(ty==='cijfers'?a.replace(/\D/g,''):a.toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'')).slice(0,6);
+    const ans=(ty==='cijfers'?a.replace(/\D/g,''):letters(a)).slice(0,6);
     s={type:'lock',dials:ty==='cijfers'?'d':'a',ans};
     hints.push('De code is '+ans+'.');
    }else if(ty==='keuze'){
@@ -288,9 +294,46 @@ const EIGEN_TOUR=(D=>{
     s={type:'kijk',ans:[],guess:a||'open vraag'};
     if(!hints.length)hints.push('Kijk goed rond op deze plek.');
     hints.push(a?'Wij zagen: '+a+'.':'Elk antwoord is goed. Vertel wat jullie zien.');
+   }else if(ty==='geheim'){
+    const key=/^[A-Z]$/.test(str(o.key))?str(o.key):'D';
+    s=Object.assign(tekst(),{cipher:str(o.msg).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),key});
+    if(!hints.length)hints.push('Open de cijferschijf bij jullie vondsten. Zet de binnen-A onder de buiten-'+key+' en zoek elke letter van het geheimschrift op de binnenring.');
+    hints.push('Het antwoord is: '+a+'.');
+   }else if(ty==='spiegel'){
+    s=Object.assign(tekst(),{mtext:str(o.msg),mirror:'h'});
+    if(!hints.length)hints.push('Houd de gsm voor een spiegel of een raam, of lees de letters van rechts naar links.');
+    hints.push('Het antwoord is: '+a+'.');
+   }else if(ty==='morse'){
+    const w=letters(a)||'SOS';
+    s={type:'morse',word:w,sound:'bel',playLabel:'Laat de bel klinken'};
+    if(!hints.length)hints.push('Gebruik de morsetabel bij jullie vondsten. Een kort blokje is kort, een lang blokje is lang.');
+    hints.push('Het woord is '+w+'.');
+   }else if(ty==='volgorde'){
+    const rij=lines(o.lst).slice(0,8),n=rij.length;
+    const lab=shuffle('BCDFGHJKLMNPRSTVWZ'.split(''),seed(rij.join('|'))).slice(0,n);
+    let st0=shuffle([...Array(n).keys()],seed('o'+rij.join('|')));if(st0.every((x,j)=>x===j))st0.reverse();
+    s={type:'order',cards:rij.map((t,j)=>[lab[j],t]),start:st0,ans:lab.join(''),btn:'Controleer de volgorde'};
+    hints.push('De juiste volgorde: '+rij.join(', ')+'.');
+   }else if(ty==='koppels'){
+    const pr=lines(o.lst).map(l=>l.split(/\s*=\s*/)).filter(x=>x.length>=2&&x[0]&&x[1]).slice(0,8).map(x=>[x[0],x.slice(1).join(' = ')]);
+    let rs=shuffle([...Array(pr.length).keys()],seed('k'+JSON.stringify(pr)));if(rs.every((x,j)=>x===j))rs.reverse();
+    s={type:'match',pairs:pr,rstart:rs};
+    hints.push(pr.map(x=>x[0]+' hoort bij '+x[1]).join('; ')+'.');
+   }else if(ty==='kleur'){
+    const code=str(o.a).replace(/[^RGBYPO]/g,'').slice(0,5)||'RGB';
+    s={type:'code',code,syms:'RGBYPO',colors:KLEUR,names:KLEURNAAM,free:3};
+    hints.push('De code is '+code.split('').map(c=>KLEURNAAM[c]).join(', ')+'.');
+   }else if(ty==='kompas'){
+    const b=((Math.round((Number(o.a)||0)/45)*45)%360+360)%360;
+    s={type:'kompas',bearing:b,tol:30};
+    if(!hints.length)hints.push('Het noorden is waar de zon nooit staat. Om twaalf uur \'s middags staat de zon ongeveer in het zuiden.');
+    hints.push('De juiste richting is '+ROOS[b/45]+'.');
+   }else if(ty==='foto'){
+    s={type:'foto'};
+    if(!hints.length)hints.push('Zoek samen de mooiste plek voor de foto.');
+    hints.push('Elke foto is goed. Jullie mogen ook overslaan.');
    }else{
-    const al=str(o.al).split(/[,;]|\bof\b/).map(s=>s.trim()).filter(Boolean);
-    s={type:'text',ans:[a].concat(al).filter(Boolean)};
+    s=tekst();
     hints.push('Het antwoord is: '+a+'.');
    }
    while(hints.length<3)hints.unshift(hints.length?'Lees de vraag nog eens rustig.':'Lees het verhaal van deze plek opnieuw.');
@@ -299,11 +342,16 @@ const EIGEN_TOUR=(D=>{
   };
   const g=one(p);
   const st={title:str(p.tt)||(fin?'De laatste opdracht':'De opdracht'),type:g.type};
-  const x=p.x&&(str(p.x.q)||str(p.x.a)||(p.x.op||[]).length)?one(Object.assign({},p,{q:str(p.x.q)||p.q,a:str(p.x.a)?p.x.a:p.a,al:str(p.x.a)?p.x.al:p.al,op:(p.x.op||[]).length?p.x.op:p.op,h:(p.x.h||[]).some(str)?p.x.h:p.h})):g;
-  if(x===g)Object.assign(st,g);else{const{type,...gg}=g;const{type:t2,...xx}=x;st.g=gg;st.x=xx;if(t2!==type)st.x.type=t2}
+  const xx=p.x||{};const hasx=str(xx.q)||str(xx.a)||str(xx.msg)||(xx.op||[]).length;
+  const x=hasx?one(Object.assign({},p,{q:str(xx.q)||p.q,a:str(xx.a)?xx.a:p.a,al:str(xx.a)?xx.al:p.al,msg:str(xx.msg)||p.msg,op:(xx.op||[]).length?xx.op:p.op,h:(xx.h||[]).some(str)?xx.h:p.h})):g;
+  if(x===g)Object.assign(st,g);else{const{type,...g2}=g;const{type:t2,...x2}=x;st.g=g2;st.x=x2;if(t2!==type)st.x.type=t2}
   return st;
  };
  const sceneImg={},items={brief:{n:'Brief van '+(str(D.s)||'de maker'),ico:'brief',letter:true}};
+ const start=['brief'];
+ const heeft=t=>D.p.some(p=>p.ty===t);
+ if(heeft('geheim')){items.schijf={n:'Cijferschijf',ico:'schijf',art:'wheel',d:'Twee ringen met het alfabet. Draai de binnenring tot de binnen-A onder de juiste letter van de buitenring staat. Zoek dan elke letter van het geheimschrift op de binnenring en lees de letter erboven.'};start.push('schijf')}
+ if(heeft('morse')){items.morse={n:'Morsetabel',ico:'bel',art:'morse',d:'Elke letter is een rij korte en lange tonen.'};start.push('morse')}
  if(foto(D.img))sceneImg.start=foto(D.img);
  const N=D.p.length;
  const rooms=D.p.map((p,i)=>{
@@ -324,7 +372,7 @@ const EIGEN_TOUR=(D=>{
   doneTitle:str(D.dt)||'Missie volbracht',doneScene:'start',
   outro:lines(D.o).length?lines(D.o):['Proficiat, jullie hebben alle opdrachten opgelost!'],
   text:{teamHint:'bv. De Speurneuzen',startAlt:str(D.t),safety:'kijk niet op je scherm terwijl je oversteekt en blijf bij elkaar.'},
-  items,recipes:[],start:['brief'],rooms,sceneImg,expert,
+  items,recipes:[],start,rooms,sceneImg,expert,
   scenes:{
    start:`${SKY}<path d="M0 150h400v70H0z" fill="#0b1b21"/><path d="M20 150v-40h24v-14l12-12 12 12v14h20v40zM110 150V92l18-20 18 20v58zM160 150v-50h40v50zM214 150V60l8-22 8 22v90zM244 150v-44h46v44zM300 150v-62l20-16 20 16v62zM350 150v-38h40v38z" fill="#0b1b21"/>${win([[30,118],[64,120],[120,100],[128,112],[170,110],[186,122],[218,80],[218,104],[256,116],[274,124],[310,100],[326,114],[362,122]])}${lamp(96,150)}${lamp(296,150)}`,
    stad:`${SKY}<path d="M0 160h400v60H0z" fill="#0b1b21"/><path d="M10 160V96l16-18 16 18v64zM50 160V110h34v50zM92 160V84l20-22 20 22v76zM142 160v-56h30v56zM180 160V90h12l8-14 8 14h12v70zM228 160v-48h38v48zM274 160V80l14-16 14 16v80zM312 160v-62h36v62zM356 160V100l18-16 18 16v60z" fill="#0b1b21"/>${win([[20,110],[30,126],[60,120],[100,96],[116,112],[150,116],[196,100],[204,120],[240,124],[284,94],[290,112],[322,110],[336,126],[366,116]])}${lamp(136,160)}${lamp(306,160)}`,
