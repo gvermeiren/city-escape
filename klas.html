@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>City Escape met de klas · groepslinks voor leerkrachten</title>
+<meta name="description" content="Speel een City Escape met de hele klas: elke groep krijgt een eigen link en een eigen volgorde van de posten, zodat de groepen elkaar niet achternalopen.">
+<meta name="theme-color" content="#0e2026">
+<link rel="icon" href="img/kompas.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0e2026;--deep:#0a1a1f;--card:#15363d;--line:#2b5560;--ink:#f3ede4;--mut:#b6c8c8;--red:#e0283f;--brass:#d9a441;--glow:#ffd36b;--shade:rgba(0,0,0,.35)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{padding:22px 0 8px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;gap:14px;align-items:center}
+header img{width:52px;height:52px}
+header h1{font-size:38px}
+header p{margin:0;color:var(--mut);font-weight:700}
+header a.terug{margin-left:auto;font-weight:700;color:var(--glow);text-decoration:none;white-space:nowrap}
+section{padding:20px 0 4px}
+h2{font-size:30px;margin-bottom:10px}
+.mut{color:var(--mut)}
+.stappen{margin:0;padding-left:22px}.stappen li{margin-bottom:6px}
+.form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 18px var(--shade)}
+@media (min-width:700px){.form{grid-template-columns:2fr 1fr}}
+label{display:grid;gap:6px;font-weight:700}
+label small{font-weight:400;color:var(--mut)}
+select,input[type=number],input[type=url],input[type=text],input[type=time]{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);font-size:16px;width:100%}
+.form .vol{grid-column:1/-1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #7d0f1f}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px}
+.btn.klein{min-height:40px;padding:6px 12px;font-size:15px}
+.rij{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.info{margin:0;padding:12px 14px;border-radius:12px;border-left:4px solid var(--brass);background:rgba(217,164,65,.1)}
+.groepen{display:grid;gap:14px;margin-top:14px}
+@media (min-width:760px){.groepen{grid-template-columns:1fr 1fr}}
+.groep{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start;break-inside:avoid}
+.groep h3{font-size:30px}
+.groep .qr{background:#fff;border-radius:10px;padding:6px;width:132px;height:132px}
+.groep .qr svg{display:block;width:100%;height:100%}
+.groep .link{font-size:13px;color:var(--mut);overflow-wrap:anywhere;margin:4px 0 8px}
+.groep ol{margin:8px 0 0;padding-left:22px;font-size:15px}
+.groep ol li.samen{color:var(--mut)}
+.groep .km{font-weight:700;color:var(--glow)}
+.groep .eerste{margin:6px 0 0;font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;padding:14px 0}
+details p,details ul{margin:0 0 12px}
+footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:var(--card);border:2px solid var(--brass);border-radius:12px;padding:10px 16px;font-weight:700;display:none}
+#toast.on{display:block}
+.printkop{display:none}
+@media print{
+ :root{--bg:#fff;--card:#fff;--ink:#111;--mut:#444;--line:#999;--glow:#000}
+ body{background:#fff;color:#111}
+ header,.geenprint,footer,#toast{display:none!important}
+ .printkop{display:block;margin:0 0 10px}
+ .groepen{grid-template-columns:1fr 1fr;gap:10px}
+ .groep{box-shadow:none;border:1px solid #999;padding:12px}
+ .alleenkaart .groep .route,.alleenkaart .groep .link{display:none}
+ .alleenkaart .groepen{grid-template-columns:1fr 1fr}
+ .alleenkaart .groep{grid-template-columns:1fr;justify-items:center;text-align:center;padding:24px 12px}
+ .alleenkaart .groep .qr{width:200px;height:200px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="img/kompas.svg" alt=""><div><h1>Met de klas</h1><p>Groepslinks voor leerkrachten</p></div><a class="terug" href="./">Alle spellen</a></div></header>
+<main class="wrap">
+  <section class="geenprint">
+    <p>Speel een City Escape met de hele klas tegelijk. Elke groep krijgt een eigen link en de teamnaam staat al ingevuld. Hoe de groepen uit elkaar blijven, hangt van het spel af:</p>
+    <ul class="stappen">
+      <li><b>Andere volgorde per groep</b>, bij spellen waarin jullie zelf de volgorde kiezen. Iedereen begint samen bij de start, daarna gaat elke groep naar een andere post. De finale is voor iedereen dezelfde: wie is er eerst?</li>
+      <li><b>Gespreide start</b>, bij spellen met een vast verhaal. Alle groepen volgen dezelfde route, maar vertrekken na elkaar, bijvoorbeeld om de 10 minuten. Elke groep ziet in het spel haar vertrekuur.</li>
+    </ul>
+    <p>Zo werkt het:</p>
+    <ol class="stappen">
+      <li>Kies hieronder het spel en het aantal groepen.</li>
+      <li>Laat elke groep de QR-code scannen, of stuur de link door (bv. via Smartschool of mail). Eén gsm per groep is genoeg.</li>
+      <li>Bij de start kiest elke groep een niveau: <b>Gezin</b> (vanaf ± 10 jaar) of <b>Expert</b>. De teamnaam staat al ingevuld.</li>
+      <li>Op het eindscherm staan de punten, de tijd en het aantal hints. Laat de groepen dat scherm tonen.</li>
+    </ol>
+  </section>
+
+  <section class="geenprint" aria-labelledby="h-kies">
+    <h2 id="h-kies">Kies het spel</h2>
+    <div class="form">
+      <label>Spel
+        <select id="spel"><option value="">Even laden…</option></select>
+      </label>
+      <label>Aantal groepen
+        <input type="number" id="aantal" min="2" max="8" value="4" inputmode="numeric">
+        <small id="maxuitleg"></small>
+      </label>
+      <label id="vertrekvak" hidden>Eerste groep vertrekt om
+        <input type="time" id="vertrek" value="10:00">
+      </label>
+      <label id="tussenvak" hidden>Minuten tussen twee groepen
+        <input type="number" id="tussen" min="3" max="30" value="10" inputmode="numeric">
+        <small>Hoe langer het spel, hoe meer tijd ertussen. 10 minuten is een goed begin.</small>
+      </label>
+      <label class="vol" id="eigenvak" hidden>Link van je eigen spel
+        <input type="url" id="eigenlink" placeholder="Plak hier de deellink uit de maker (…/spellen/eigen.html#spel=…)">
+        <small>Maak je spel in de <a href="maker.html">maker</a> en kopieer daar de deellink. Een gedownload spelbestand werkt hier niet: zet het dan zelf op een website.</small>
+      </label>
+      <p class="info vol" id="spelinfo" hidden></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-groepen" id="uitvoer" hidden>
+    <div class="printkop"><h2 id="printtitel"></h2></div>
+    <h2 id="h-groepen" class="geenprint">De groepen</h2>
+    <div class="rij geenprint">
+      <button type="button" class="btn" id="printkaart">Print QR-kaartjes</button>
+      <button type="button" class="btn alt" id="printalles">Print overzicht</button>
+      <button type="button" class="btn alt" id="kopieer">Kopieer alle links</button>
+    </div>
+    <div class="groepen" id="groepen"></div>
+  </section>
+
+  <section class="geenprint" aria-labelledby="h-tips">
+    <h2 id="h-tips">Tips voor de begeleiding</h2>
+    <details><summary>Welk spel past bij welke manier?</summary>
+      <p>Een andere volgorde per groep kan alleen als het verhaal niet aan de volgorde hangt. Dat zijn de spellen waarin de spelers zelf de volgorde kiezen. In de andere spellen bouwt het verhaal post na post op, en daar vertrekken de groepen na elkaar.</p></details>
+    <details><summary>Hoe kiest het spel de volgorde?</summary>
+      <p>Groep 1 speelt de gewone volgorde. De andere groepen beginnen na de start bij een andere post en lopen de lus vanaf daar verder. Sommige posten hebben iets nodig van een eerdere post (bijvoorbeeld de cijferschijf of een seintabel). Zo'n post schuift dan op tot na die eerdere post. Daarom staat bij elke groep de volledige route.</p></details>
+    <details><summary>Afstand en tijd</summary>
+      <p>Bij een andere volgorde per groep: wie halverwege de lus begint, wandelt wat meer, omdat die groep eerst naar haar eerste post moet en op het einde terug naar de start. Bij elke groep staat een schatting van de afstand. Reken op 15 tot 30 minuten extra voor de groepen met de langste route.</p></details>
+    <details><summary>Veilig en vlot</summary>
+      <ul><li>Spreek een uur af waarop iedereen terug moet zijn, ook wie nog niet klaar is.</li>
+      <li>Geef elke groep een nummer om de begeleider te bellen.</li>
+      <li>Laat één leerling per groep de gsm dragen en een andere de weg zoeken: dan kijkt niemand op zijn scherm bij het oversteken.</li>
+      <li>Werkt de locatie niet? Onderaan elk spel staat een testmodus waarmee de posten zonder GPS opengaan.</li></ul></details>
+    <details><summary>Privacy</summary>
+      <p>Er gaat niets naar een server: de voortgang blijft op de gsm van de groep. Er is geen login en geen account nodig.</p></details>
+  </section>
+</main>
+<footer>City Escape · Barlow-lettertype onder SIL Open Font License · QR-codes met qrcode-generator (MIT)</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="klas/qrcode.js"></script>
+<script src="klas/klas.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA = {}, INFO = {}, VERSIE = '';
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
+const basis = new URL('./', location.href).href;
+const qr = txt => { const q = qrcode(0, 'M'); q.addData(txt); q.make(); return q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); };
+const km = m => '± ' + (Math.round(m / 100) / 10).toLocaleString('nl-BE') + ' km';
+
+async function laad() {
+  try { DATA = await (await fetch('klas/spellen.json', {cache: 'no-cache'})).json(); } catch (e) { DATA = {}; }
+  try {
+    const t = await (await fetch('index.html', {cache: 'no-cache'})).text();
+    const m = /const SPELLEN=(\[[\s\S]*?\n\]);/.exec(t), v = /const VERSIE='([^']*)'/.exec(t);
+    if (m) new Function('return ' + m[1])().forEach(s => { INFO[s.slug] = s; });
+    if (v) VERSIE = v[1];
+  } catch (e) {}
+  const sel = $('#spel'), slugs = Object.keys(INFO).filter(s => DATA[s]).concat(Object.keys(DATA).filter(s => !INFO[s]));
+  const opt = s => {
+    const i = INFO[s] || {}, A = DATA[s];
+    return `<option value="${esc(s)}">${esc((i.town ? i.town + ' · ' : '') + (i.title || A.title))}</option>`;
+  };
+  const vrij = slugs.filter(s => DATA[s].vrij), vast = slugs.filter(s => !DATA[s].vrij);
+  sel.innerHTML = '<option value="">Kies een spel…</option>'
+    + `<optgroup label="Andere volgorde per groep">${vrij.map(opt).join('')}</optgroup>`
+    + `<optgroup label="Gespreide start (vast verhaal)">${vast.map(opt).join('')}<option value="eigen">Eigen spel uit de maker</option></optgroup>`;
+  const q = new URLSearchParams(location.search);
+  if (q.get('spel') && (DATA[q.get('spel')] || q.get('spel') === 'eigen')) sel.value = q.get('spel');
+  if (q.get('groepen')) $('#aantal').value = q.get('groepen');
+  toon();
+}
+
+function toon() {
+  const slug = $('#spel').value, A = DATA[slug], eigen = slug === 'eigen', info = INFO[slug] || {};
+  $('#eigenvak').hidden = !eigen;
+  const inp = $('#aantal');
+  const anders = !!(A && A.vrij), gespreid = !!(A && !A.vrij) || eigen;
+  $('#vertrekvak').hidden = $('#tussenvak').hidden = !gespreid;
+  const max = anders ? Math.min(12, KLAS.maxGroepen(A)) : 12;
+  inp.max = max;
+  let G = Math.max(2, Math.min(max, parseInt(inp.value, 10) || 2));
+  $('#maxuitleg').textContent = anders ? `Met dit spel kunnen tot ${max} groepen elk bij een andere post beginnen.` : gespreid ? 'Tot 12 groepen.' : '';
+  const [vu, vm] = ($('#vertrek').value || '10:00').split(':').map(Number), tus = Math.max(1, parseInt($('#tussen').value, 10) || 10);
+  const uur = g => { const t = (vu * 60 + vm + (g - 1) * tus) % 1440; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const si = $('#spelinfo');
+  if (A) {
+    const n = A.rooms.filter(r => !r.final && !(A.vrij && r.opt)).length;
+    si.hidden = false;
+    si.textContent = `${info.title || A.title}: ${n} posten en een finale${info.km ? ', ' + info.km : ''}${info.duur ? ', ' + info.duur : ''}. `
+      + (anders ? 'De spelers kiezen in dit spel zelf de volgorde, dus elke groep krijgt een andere volgorde.' : 'Dit spel heeft een vast verhaal: alle groepen volgen dezelfde route en vertrekken na elkaar.')
+      + (info.theme === 'Groote Oorlog' ? ' Dit spel heeft gesproken tekst: neem eventueel oortjes of een klein luidsprekertje mee.' : '');
+  } else si.hidden = true;
+  const out = $('#groepen');
+  if (!A && !eigen) { $('#uitvoer').hidden = true; return; }
+  let link;
+  if (eigen) {
+    const v = $('#eigenlink').value.trim(), h = v.indexOf('#spel=');
+    if (h < 0) { $('#uitvoer').hidden = true; return; }
+    const pad = v.slice(0, h).split('?')[0];
+    link = g => pad + '?klas=' + g + '-' + G + '&vertrek=' + uur(g) + v.slice(h);
+  } else link = g => basis + 'spellen/' + slug + '.html?' + (VERSIE ? 'v=' + VERSIE + '&' : '') + 'klas=' + g + '-' + G + (gespreid ? '&vertrek=' + uur(g) : '');
+  const plan = anders ? KLAS.plan(A, G) : null;
+  let h = '';
+  for (let g = 1; g <= G; g++) {
+    const url = link(g);
+    let route = gespreid ? `<p class="eerste">Vertrekt om ${uur(g)}</p>` : '';
+    if (plan) {
+      const o = plan[g - 1];
+      route = `<p class="eerste">Na de start eerst naar: ${esc(A.rooms[o[1]].n)}</p><p class="km">${km(KLAS.meters(A, o))} wandelen</p>
+        <ol class="route">${o.map((i, j) => `<li class="${j === 0 || j === o.length - 1 ? 'samen' : ''}">${esc(A.rooms[i].n)}${j === 0 ? ' (start, samen)' : j === o.length - 1 ? ' (finale)' : ''}</li>`).join('')}</ol>`;
+    }
+    h += `<article class="groep"><div class="qr">${qr(url)}</div><div><h3>Groep ${g}</h3><p class="link"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>
+      <div class="rij geenprint"><button type="button" class="btn alt klein" data-kopieer="${esc(url)}">Kopieer link</button></div>${route}</div></article>`;
+  }
+  out.innerHTML = h;
+  $('#printtitel').textContent = eigen ? 'Eigen spel · ' + G + ' groepen' : (info.title || A.title) + (info.town ? ' · ' + info.town : '') + ' · ' + G + ' groepen';
+  $('#uitvoer').hidden = false;
+  toon.links = Array.from({length: G}, (_, i) => `Groep ${i + 1}: ${link(i + 1)}`).join('\n');
+  const q = new URLSearchParams(); if (slug) q.set('spel', slug); q.set('groepen', G);
+  if (!eigen) history.replaceState(null, '', '?' + q);
+}
+
+const kopieer = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Gekopieerd'), () => { prompt('Kopieer de tekst:', t); });
+$('#spel').addEventListener('change', toon);
+$('#aantal').addEventListener('input', toon);
+$('#aantal').addEventListener('change', () => { const i = $('#aantal'); i.value = Math.max(2, Math.min(+i.max || 8, parseInt(i.value, 10) || 2)); toon(); });
+$('#eigenlink').addEventListener('input', toon);
+$('#vertrek').addEventListener('input', toon);
+$('#tussen').addEventListener('input', toon);
+$('#groepen').addEventListener('click', e => { const b = e.target.closest('[data-kopieer]'); if (b) kopieer(b.dataset.kopieer); });
+$('#kopieer').addEventListener('click', () => kopieer(toon.links || ''));
+$('#printkaart').addEventListener('click', () => { document.body.classList.add('alleenkaart'); print(); });
+$('#printalles').addEventListener('click', () => { document.body.classList.remove('alleenkaart'); print(); });
+addEventListener('afterprint', () => document.body.classList.remove('alleenkaart'));
+laad();
+</script>
+</body>
+</html>

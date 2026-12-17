@@ -124,6 +124,14 @@ footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center
     </div>
   </section>
 
+  <section aria-labelledby="h-klas">
+    <h2 id="h-klas">Met de klas</h2>
+    <div class="appcard"><img src="img/kompas.svg" alt="">
+      <div><p>Leerkracht of leiding? Maak voor elke groep een eigen link met QR-code. Alle groepen spelen hetzelfde spel, maar in een andere volgorde of met een gespreide start, zodat niemand de anderen achternaloopt.</p>
+      <a class="btn" href="klas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Groepslinks maken</a></div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-app">
     <h2 id="h-app">De app</h2>
     <div class="appcard"><img src="img/app-icoon.png" alt="">
@@ -145,7 +153,7 @@ footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center
     <details><summary>Veilig spelen</summary>
       <p>Kijk niet op je scherm terwijl je oversteekt, blijf bij elkaar en let op langs het water. Lees bij elk spel eerst de korte uitleg voor je vertrekt.</p></details>
     <details><summary>Met meerdere groepen spelen</summary>
-      <p>Elke groep opent het spel op een eigen gsm. Tik bij een spel op <b>Delen</b> om de link via WhatsApp of mail door te sturen. Heb je de City Escape-app (zie hierboven), plak de link dan bij <b>Spel toevoegen</b>, dan speel je ook zonder internet.</p></details>
+      <p>Met een klas of jeugdbeweging? Op de pagina <a href="klas.html">Met de klas</a> krijgt elke groep een eigen link, met een eigen volgorde van de posten of een eigen vertrekuur. Elke groep opent het spel op een eigen gsm. Tik bij een spel op <b>Delen</b> om de link via WhatsApp of mail door te sturen. Heb je de City Escape-app (zie hierboven), plak de link dan bij <b>Spel toevoegen</b>, dan speel je ook zonder internet.</p></details>
   </section>
 </main>
 <footer>City Escape · Barlow-lettertype onder SIL Open Font License</footer>
@@ -203,7 +211,7 @@ const SPELLEN=[
   teaser:'Midden in de blok is het glas van Fonske leeg. Welke Leuvense legende stal zijn laatste druppel wijsheid? Volg de raadsels en wijs de dader aan.'}
 ];
 
-const VERSIE='20261217a'; // ophogen bij elke update, zodat gsm's geen oude kaft of oud spel tonen
+const VERSIE='20261217b'; // ophogen bij elke update, zodat gsm's geen oude kaft of oud spel tonen
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 

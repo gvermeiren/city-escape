@@ -33,3 +33,5 @@ page = page.replace('<meta name="viewport"', '<meta name="robots" content="noind
 dst = os.path.join(repo, 'spellen', 'eigen.html')
 open(dst, 'w', encoding='utf-8').write(page)
 print(f'Gebouwd: {dst} ({len(page)//1024} KB)')
+# klassenmodus (?klas=g-G) erin zetten
+subprocess.run(['node', os.path.join(repo, 'klas', 'bouw-klas.js'), 'eigen'], check=False)
