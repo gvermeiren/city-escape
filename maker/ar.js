@@ -62,7 +62,7 @@
  /* knop in de opdracht */
  const deco=()=>{const c=st(),card=document.querySelector('#app .card.cur');if(!c||!card||card.querySelector('.arbox'))return;
   const g=seen()[c.k];const box=document.createElement('div');box.className='arbox';
-  box.innerHTML=`<p>${g?'Jullie vonden in de AR-camera:':'Hier zweeft iets dat je alleen door de camera ziet. Open de AR-camera en draai rond.'}</p>${g?`<p class="found">${esc(c.s.ar.tx||'')}</p>`:''}<button type="button" class="btn gold" data-aropen>${g?'Nog eens kijken':'Open de AR-camera'}</button>`;
+  box.innerHTML=`<p>${g?'Jullie vonden het voorwerp. Aanwijzing vergeten? Kijk nog eens door de camera.':'Hier zweeft iets dat je alleen door de camera ziet. Open de AR-camera en draai rond.'}</p><button type="button" class="btn gold" data-aropen>${g?'Nog eens kijken':'Open de AR-camera'}</button>`;
   const fb=card.querySelector('#fAns,.padlock,.opts')||card.querySelector('#fb');card.insertBefore(box,fb);box.querySelector('[data-aropen]').onclick=()=>open(c)};
  new MutationObserver(deco).observe(document.getElementById('app'),{childList:true});
  deco();
