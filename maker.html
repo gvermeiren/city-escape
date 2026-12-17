@@ -194,6 +194,7 @@ footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center
       <li><b>Spiegelschrift</b>: je tekst staat gespiegeld op het scherm.</li>
       <li><b>Op volgorde leggen</b> en <b>koppels maken</b>: kaartjes schuiven of twee aan twee verbinden.</li>
       <li><b>Kleurcode kraken</b>: na elke poging zien de spelers hoeveel kleuren juist staan. Geef in de opdracht een paar aanwijzingen.</li>
+      <li><b>AR: zoek door de camera</b>: de spelers openen de camera en draaien rond tot ze een zwevend voorwerp zien. Tikken ze erop, dan verschijnt jouw aanwijzing. Zonder camera kijken ze rond door te vegen.</li>
       <li><b>Kompasrichting</b>: de spelers richten hun gsm de juiste kant op, of kiezen op een windroos.</li>
       <li><b>Foto-opdracht</b>: de spelers nemen een foto, die op het eindscherm verschijnt.</li>
       <li><b>Kijkopdracht</b>: elk antwoord is goed, bijvoorbeeld "Wat zien jullie boven de deur?". Telt niet mee voor de punten.</li>
@@ -229,8 +230,9 @@ $('#kop').src='img/kop-'+(dag?'dag':'avond')+'.jpg';
 
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)};
 
-const TYPES=[['vraag','Vraag met antwoord'],['cijfers','Cijferslot'],['letters','Letterslot'],['keuze','Meerkeuze'],['geheim','Geheimschrift (met cijferschijf)'],['morse','Morsecode'],['spiegel','Spiegelschrift'],['volgorde','Op volgorde leggen'],['koppels','Koppels maken'],['kleur','Kleurcode kraken'],['kompas','Kompasrichting'],['kijk','Kijkopdracht (elk antwoord goed)'],['foto','Foto-opdracht']];
+const TYPES=[['vraag','Vraag met antwoord'],['cijfers','Cijferslot'],['letters','Letterslot'],['keuze','Meerkeuze'],['geheim','Geheimschrift (met cijferschijf)'],['morse','Morsecode'],['spiegel','Spiegelschrift'],['volgorde','Op volgorde leggen'],['koppels','Koppels maken'],['kleur','Kleurcode kraken'],['ar','AR: zoek door de camera'],['kompas','Kompasrichting'],['kijk','Kijkopdracht (elk antwoord goed)'],['foto','Foto-opdracht']];
 const KLEUR=[['R','rood','#d7263d'],['G','groen','#2e9e4f'],['B','blauw','#2a62c9'],['Y','geel','#f2c230'],['P','paars','#8e44ad'],['O','oranje','#f07f1a']];
+const AROBJ=['🗝️','📜','💎','👻','🦉','🐉','🧭','🎁','🍄','🐸','⭐','🎈','🦊','🏺','👑','🕯️'];
 const ROOS=[[0,'Noord'],[45,'Noordoost'],[90,'Oost'],[135,'Zuidoost'],[180,'Zuid'],[225,'Zuidwest'],[270,'West'],[315,'Noordwest']];
 const TEKENING=[['stad','Straat met huizen'],['plein','Plein met stadhuis'],['kerk','Kerk'],['park','Park'],['water','Water met brug'],['bos','Bos'],['dorp','Dorp'],['kasteel','Kasteel'],['molen','Molen'],['haven','Haven']];
 const nieuwePost=()=>({n:'',la:null,lo:null,r:'',te:'',st:'',sc:'stad',ty:'vraag',q:'',a:'',al:'',msg:'',key:'D',lst:'',op:['','',''],h:['',''],rw:'',x:{q:'',a:'',al:'',msg:'',op:[],h:['','']}});
@@ -267,6 +269,7 @@ const antwoordHtml=(i,pre)=>{const p=D.p[i],ty=p.ty,o=pre?p.x:p,kp=pre?'x.':'';
   <div class="row" style="margin-top:6px">${o.op.length<5?`<button type="button" class="btn alt sm" data-opt="${i}" data-x="${pre?1:0}">+ antwoord</button>`:''}${o.op.length>2?`<button type="button" class="btn alt sm" data-optweg="${i}" data-x="${pre?1:0}">− antwoord</button>`:''}</div>`}
  const tekstAnt=`<div class="two"><div>${V(i,kp+'a','Antwoord','bv. Rubens',80)}</div><div>${V(i,kp+'al','Ook goed <span class="small">(gescheiden door komma\'s)</span>','bv. Peter Paul Rubens, PP Rubens',200)}</div></div>`;
  if(ty==='geheim')return V(i,kp+'msg','Geheime boodschap <span class="small">(de spelers zien ze versleuteld en ontcijferen ze met de cijferschijf)</span>','bv. ZOEK DE LEEUW BOVEN DE DEUR',300,2)+(pre?'':`<label class="f" for="p${i}key">Sleutelletter <span class="small">(binnen-A onder deze letter; vertel ze in het verhaal of een hint)</span></label><select id="p${i}key" data-p="${i}" data-k="key">${'BCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<option ${p.key===c?'selected':''}>${c}</option>`).join('')}</select>`)+tekstAnt;
+ if(ty==='ar')return (pre?'':`<label class="f">Wat zweeft er? <span class="small">(kies een voorwerp of een eigen foto)</span></label><div class="row" style="margin-top:0" role="group" aria-label="Voorwerp">${AROBJ.map(o=>`<button type="button" class="btn ${(p.ao||'🗝️')===o?'gold':'alt'} sm" data-arobj="${i}" data-o="${o}" style="font-size:24px;min-width:48px" aria-pressed="${(p.ao||'🗝️')===o}">${o}</button>`).join('')}</div><div class="foto">${fotoHtml(p.aimg,'ar'+i)}</div>`)+V(i,kp+'msg','Aanwijzing <span class="small">(verschijnt als de spelers op het voorwerp tikken)</span>','bv. Het geheime woord is LANTAARN',300,2)+tekstAnt;
  if(ty==='spiegel')return V(i,kp+'msg','Tekst in spiegelschrift <span class="small">(de spelers zien ze gespiegeld)</span>','bv. Het antwoord is de naam van de brug',300,2)+tekstAnt;
  if(ty==='morse')return V(i,kp+'a','Woord in morse <span class="small">(alleen letters; tot 6 letters wordt het een letterslot)</span>','bv. KLOK',20,0,'autocapitalize="characters"');
  if(pre&&['volgorde','koppels','kleur','kompas','foto'].includes(ty))return '<p class="small" style="margin:8px 0 0">Bij deze puzzel blijft de oplossing voor Expert dezelfde. Je kan wel een moeilijkere opdracht en andere hints schrijven.</p>';
@@ -281,7 +284,7 @@ const antwoordHtml=(i,pre)=>{const p=D.p[i],ty=p.ty,o=pre?p.x:p,kp=pre?'x.':'';
  return tekstAnt};
 
 const vraagLbl={vraag:'Vraag',keuze:'Vraag'};
-const VB={cijfers:'bv. Tel de ramen op de eerste verdieping en zet dat getal achter het bouwjaar op de gevel.',kijk:'bv. Wat staat er boven de deur?',geheim:'bv. Tante Mie liet een versleuteld briefje achter. De sleutel is de eerste letter van deze straat.',morse:'bv. De klok van de toren tikt een woord in morse.',spiegel:'bv. Op de achterkant van de kaart staat iets in spiegelschrift.',volgorde:'bv. Leg de gebeurtenissen op deze plek in de juiste volgorde.',koppels:'bv. Welk beeld hoort bij welk beroep?',kleur:'bv. De luiken hebben vier kleuren. De eerste is de kleur van de voordeur.',kompas:'bv. In welke richting kijkt het standbeeld?',foto:'bv. Neem een groepsfoto en doe het standbeeld na.'};
+const VB={ar:'bv. Ergens rond het plein zweeft de sleutel van tante Mie. Vind hem en typ het woord dat erop staat.',cijfers:'bv. Tel de ramen op de eerste verdieping en zet dat getal achter het bouwjaar op de gevel.',kijk:'bv. Wat staat er boven de deur?',geheim:'bv. Tante Mie liet een versleuteld briefje achter. De sleutel is de eerste letter van deze straat.',morse:'bv. De klok van de toren tikt een woord in morse.',spiegel:'bv. Op de achterkant van de kaart staat iets in spiegelschrift.',volgorde:'bv. Leg de gebeurtenissen op deze plek in de juiste volgorde.',koppels:'bv. Welk beeld hoort bij welk beroep?',kleur:'bv. De luiken hebben vier kleuren. De eerste is de kleur van de voordeur.',kompas:'bv. In welke richting kijkt het standbeeld?',foto:'bv. Neem een groepsfoto en doe het standbeeld na.'};
 const postHtml=(p,i)=>{const fin=i===D.p.length-1,nm=fin?'Finale':String(i+1),hasx=!!(p.x&&(p.x.q||p.x.a||p.x.msg||(p.x.op||[]).some(Boolean)));
  return `<article class="card post${fin?' fin':''}" id="post${i}" aria-label="${fin?'Finale':'Post '+(i+1)}">
  <div class="kop"><span class="num">${nm}</span><input type="text" id="p${i}n" data-p="${i}" data-k="n" maxlength="60" placeholder="${fin?'Naam van de finaleplek':'Naam van de plek, bv. De oude brug'}" value="${esc(p.n)}" aria-label="Naam van ${fin?'de finale':'post '+(i+1)}">
@@ -310,16 +313,17 @@ document.addEventListener('input',e=>{const el=e.target.closest('[data-p][data-k
  if(k==='n'){tekenChips();tekenSpelden()}
  if(el.hasAttribute('data-herteken')){const p=D.p[i];if(p.ty==='keuze'&&(!p.op||p.op.length<2))p.op=['','',''];p.a=p.ty==='keuze'?0:p.ty==='kompas'?'0':'';p.x.a='';const y=scrollY;tekenPosten();scrollTo(0,y);$('#p'+i+'ty').focus()}});
 document.addEventListener('change',async e=>{const kl=e.target.closest('[data-kleur]');if(kl){const i=+kl.dataset.kleur;D.p[i].a=[...document.querySelectorAll(`[data-kleur="${i}"]`)].map(x=>x.value).join('');bewaar();return}const f=e.target.closest('[data-foto]');if(f){const file=f.files&&f.files[0];if(!file)return;
-  try{const src=await verklein(file,f.dataset.foto==='start'?1200:1000);if(f.dataset.foto==='start'){D.img=src;tekenStart()}else{D.p[+f.dataset.foto].img=src;tekenPosten()}bewaar()}catch(err){toast('Deze foto kan ik niet openen.')}return}
+  try{const src=await verklein(file,f.dataset.foto==='start'?1200:1000);if(f.dataset.foto==='start'){D.img=src;tekenStart()}else if(f.dataset.foto.startsWith('ar')){D.p[+f.dataset.foto.slice(2)].aimg=src;tekenPosten()}else{D.p[+f.dataset.foto].img=src;tekenPosten()}bewaar()}catch(err){toast('Deze foto kan ik niet openen.')}return}
  if(e.target.id==='openfile'){const file=e.target.files[0];if(!file)return;const txt=await file.text();const d=uitHtml(txt)||uitLink(txt);e.target.value='';if(!d){toast('In dit bestand zit geen spel uit de maker.');return}open(d)}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-fotoweg]');if(!b)return;const d=b.dataset;
- if(d.fotoweg!=null){if(d.fotoweg==='start'){D.img='';tekenStart()}else{D.p[+d.fotoweg].img='';tekenPosten()}bewaar()}
+ if(d.fotoweg!=null){if(d.fotoweg==='start'){D.img='';tekenStart()}else if(d.fotoweg.startsWith('ar')){D.p[+d.fotoweg.slice(2)].aimg='';tekenPosten()}else{D.p[+d.fotoweg].img='';tekenPosten()}bewaar()}
  else if(d.mv!=null){const i=+d.mv,j=i+(+d.d);if(j<0||j>=D.p.length)return;[D.p[i],D.p[j]]=[D.p[j],D.p[i]];act=j;tekenPosten();bewaar();$('#post'+j).scrollIntoView({block:'nearest'})}
  else if(d.weg!=null){const i=+d.weg;if(D.p.length<=2)return;if(!confirm('Deze post verwijderen?'))return;D.p.splice(i,1);act=Math.min(act,D.p.length-1);tekenPosten();bewaar()}
  else if(d.plaats!=null){act=+d.plaats;tekenChips();tekenSpelden();$('#h-kaart').scrollIntoView({behavior:'smooth'});const p=D.p[act];if(p.la!=null)kaart&&kaart.panTo([p.la,p.lo]);toast('Tik op de kaart waar '+(act===D.p.length-1?'de finale':'post '+(act+1))+' moet komen')}
  else if(d.bijstart!=null){const i=+d.bijstart;D.p[i].la=D.p[0].la;D.p[i].lo=D.p[0].lo;tekenPosten();bewaar()}
  else if(d.opt!=null){const o=d.x==='1'?D.p[+d.opt].x:D.p[+d.opt];o.op.push('');tekenPosten();bewaar()}
  else if(d.optweg!=null){const o=d.x==='1'?D.p[+d.optweg].x:D.p[+d.optweg];o.op.pop();if(+o.a>=o.op.length)o.a=0;tekenPosten();bewaar()}
+ else if(d.arobj!=null){D.p[+d.arobj].ao=d.o;D.p[+d.arobj].aimg='';const y=scrollY;tekenPosten();scrollTo(0,y);bewaar()}
  else if(d.chip!=null){act=+d.chip;tekenChips();tekenSpelden()}});
 $('#nieuwpost').onclick=()=>{D.p.splice(D.p.length-1,0,nieuwePost());act=D.p.length-2;tekenPosten();bewaar();$('#post'+act).scrollIntoView({behavior:'smooth'});toast('Nieuwe post '+(act+1)+' toegevoegd vóór de finale')};
 
@@ -358,6 +362,8 @@ const fouten=()=>{const f=[];if(!D.t.trim())f.push('Geef je spel een titel.');
   if(!String(p.q).trim()&&!['geheim','spiegel','morse'].includes(p.ty))f.push(w+': schrijf de opdracht.');
   if(['vraag','geheim','spiegel'].includes(p.ty)&&!String(p.a).trim())f.push(w+': vul het antwoord in.');
   if(['geheim','spiegel'].includes(p.ty)&&!String(p.msg||'').trim())f.push(w+': schrijf de tekst die versleuteld of gespiegeld wordt.');
+  if(p.ty==='ar'&&!String(p.msg||'').trim())f.push(w+': schrijf de aanwijzing die in de AR-camera verschijnt.');
+  if(p.ty==='ar'&&!String(p.a).trim())f.push(w+': vul het antwoord in.');
   if(p.ty==='morse'&&!/^[A-Za-z]{1,12}$/.test(String(p.a).trim()))f.push(w+': het morsewoord moet 1 tot 12 letters zijn, zonder spaties of accenten.');
   const rij=String(p.lst||'').split('\n').map(x=>x.trim()).filter(Boolean);
   if(p.ty==='volgorde'&&(rij.length<2||rij.length>8))f.push(w+': geef 2 tot 8 kaartjes, één per regel.');
@@ -372,16 +378,16 @@ const fouten=()=>{const f=[];if(!D.t.trim())f.push('Geef je spel een titel.');
 /* compact: lege velden en de Expert-versie weglaten als die leeg is; keuze-opties zonder tekst eruit */
 const compact=(metFoto)=>{const o={v:1};['t','w','s','i','o','dt'].forEach(k=>{if(String(D[k]||'').trim())o[k]=String(D[k]).trim()});if(D.rad&&D.rad!=='50')o.rad=+D.rad;if(metFoto&&D.img)o.img=D.img;
  o.p=D.p.map(p=>{const q={};['n','r','te','st','q','al','rw'].forEach(k=>{if(String(p[k]||'').trim())q[k]=String(p[k]).trim()});q.la=p.la;q.lo=p.lo;q.sc=p.sc;q.ty=p.ty;
-  if(['geheim','spiegel'].includes(p.ty)&&String(p.msg||'').trim())q.msg=String(p.msg).trim();if(p.ty==='geheim')q.key=p.key||'D';if(['volgorde','koppels'].includes(p.ty))q.lst=String(p.lst||'').trim();
+  if(['geheim','spiegel','ar'].includes(p.ty)&&String(p.msg||'').trim())q.msg=String(p.msg).trim();if(p.ty==='ar'){q.ao=p.ao||'🗝️';if(metFoto&&p.aimg)q.aimg=p.aimg}if(p.ty==='geheim')q.key=p.key||'D';if(['volgorde','koppels'].includes(p.ty))q.lst=String(p.lst||'').trim();
   if(p.ty==='keuze'){const keep=(p.op||[]).map((s,j)=>[String(s).trim(),j]).filter(x=>x[0]);q.op=keep.map(x=>x[0]);q.a=Math.max(0,keep.findIndex(x=>x[1]===(+p.a||0)))}else if(String(p.a).trim())q.a=String(p.a).trim();
   const h=(p.h||[]).map(s=>String(s).trim()).filter(Boolean);if(h.length)q.h=h;if(metFoto&&p.img)q.img=p.img;
-  const x=p.x||{},xq={};if(String(x.q||'').trim())xq.q=String(x.q).trim();if(['geheim','spiegel'].includes(p.ty)&&String(x.msg||'').trim())xq.msg=String(x.msg).trim();
+  const x=p.x||{},xq={};if(String(x.q||'').trim())xq.q=String(x.q).trim();if(['geheim','spiegel','ar'].includes(p.ty)&&String(x.msg||'').trim())xq.msg=String(x.msg).trim();
   if(p.ty==='keuze'){const keep=(x.op||[]).map((s,j)=>[String(s).trim(),j]).filter(y=>y[0]);if(keep.length>=2){xq.op=keep.map(y=>y[0]);xq.a=Math.max(0,keep.findIndex(y=>y[1]===(+x.a||0)))}}
   else if(!['volgorde','koppels','kleur','kompas','foto'].includes(p.ty)&&String(x.a||'').trim()){xq.a=String(x.a).trim();if(String(x.al||'').trim())xq.al=String(x.al).trim()}
   const xh=(x.h||[]).map(s=>String(s).trim()).filter(Boolean);if(xh.length)xq.h=xh;if(Object.keys(xq).length)q.x=xq;
   return q});return o};
 const spelLink=()=>new URL(SPELER,location.href).href+'#spel='+LZString.compressToEncodedURIComponent(JSON.stringify(compact(false)));
-const heeftFoto=()=>!!(D.img||D.p.some(p=>p.img));
+const heeftFoto=()=>!!(D.img||D.p.some(p=>p.img||(p.ty==='ar'&&p.aimg)));
 const nazicht=()=>{const f=fouten();
  $('#nazicht').innerHTML=f.length?`<p style="margin:0"><b>Nog ${f.length} ${f.length===1?'ding':'dingen'} te doen voor je spel klaar is:</b></p><ul class="check">${f.slice(0,8).map(x=>`<li class="bad">${esc(x)}</li>`).join('')}${f.length>8?`<li>en nog ${f.length-8}…</li>`:''}</ul><p class="small" style="margin:8px 0 0">Proberen kan al wel.</p>`:`<p style="margin:0"><b>Je spel is klaar!</b> Probeer het eerst zelf in testmodus: dan openen de posten zonder GPS.</p>`;
  const l=spelLink().length;$('#linkinfo').textContent=(heeftFoto()?'Je eigen foto\'s gaan niet mee in de link, wel in het bestand. ':'')+(l>8000?'Je link is erg lang ('+l+' tekens). Sommige apps knippen zo\'n link af: stuur dan liever het bestand.':'')};
