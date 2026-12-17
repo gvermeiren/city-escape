@@ -36,7 +36,7 @@
    "alt": "Nachtcamerabeeld van het gelijkvloers van de hotelruïne, met betonnen pilaren en klimop",
    "text": "Dit is het gelijkvloers, gefilmd door de nachtcamera. Tik op Odiel.",
    "g": {
-    "spotNote": "Tik op Odiel. Elke misser kost 5 punten.",
+    "spotNote": "Elke misser kost 5 punten.",
     "hints": [
      "Lees de ontcijferde bladzijde nog eens: waar slaapt Odiel overdag?",
      "Onder het plafond, met de kop naar beneden. Niet alles wat daar hangt, is Odiel: zoek de oren.",
@@ -44,14 +44,15 @@
     ]
    },
    "x": {
-    "spotNote": "Tik op Odiel. Elke misser kost 5 punten.",
+    "spotNote": "Elke misser kost 5 punten.",
     "hints": [
      "Lees de ontcijferde bladzijde nog eens.",
      "Niet alles wat onder het plafond hangt, is Odiel. Alleen hij heeft oren.",
      "Rechtsboven, tegen het plafond, tussen de laatste twee pilaren."
     ]
    }
-  }
+  },
+  "zaklamp": 9
  },
  "lier": {
   "room": "Gevangenenpoort",
