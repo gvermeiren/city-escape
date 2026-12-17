@@ -1,38 +1,114 @@
 {
- "vangogh": {"room":"Het Steen","step":"De schrijfkist van Kobe","img":"ar-vangogh-doek","dir":140,
-  "q":"Boven de kaai zweeft iets in een gouden lijst. Zoek het.",
-  "g":{"tx":"Het verdwenen doek! Op de achterkant krabbelde Kobe met potlood: \"Gevangenen van 1303 tot 1827. Tel de jaren.\""},
-  "x":{"tx":"Het verdwenen doek! Op de achterkant krabbelde Kobe met potlood: \"Bouw begonnen in 1200. Gevangenis van 1303 tot 1827. Vincent tekende in 1885.\""}},
- "mechelen": {"room":"hotelruïne","step":"Vind Odiel","img":"ar-mechelen-odiel","dir":-110,
-  "q":"Er fladdert iets rond de ruïne. Zoek het.",
-  "g":{"tx":"Een piepklein stemmetje: \"Overdag hang ik waar niemand kijkt: onder het plafond, met mijn kop naar beneden. Kijk in de hoeken, niet op de vloer.\""},
-  "x":{"tx":"Een piepklein stemmetje: \"Niet alles wat donker is, ben ik. Ik hang ondersteboven, hoog en helemaal achteraan rechts.\""}},
- "lier": {"room":"Gevangenenpoort","step":"De gelopen inkt","img":"ar-lier-wouter","dir":160,
-  "q":"Bij de poort hangt iets dat je alleen door de camera ziet. Zoek het.",
-  "g":{"tx":"De geest van klerk Wouter fluistert: \"Het meisje moest vasten. Haar moeder mocht snel naar huis. Anna Cops moest zeven jaar weg.\""},
-  "x":{"tx":"De geest van klerk Wouter fluistert: \"Het meisje is Anneken Faes. De vrouw uit Lier is Anna Cops. De vrouw die niemand noemde is Cathelyne.\""}},
- "druppel": {"room":"Boom van het Groot Verdriet","step":"Het gescheurde viltje","img":"ar-druppel-viltje","dir":-80,
-  "q":"Een stukje van het viltje is weggewaaid. Het zweeft hier ergens.",
-  "g":{"tx":"Op de achterkant schreef Fonske: \"Hoe oud? Trek het jaar van het planten af van het jaar van de bescherming.\""},
-  "x":{"tx":"Op de achterkant schreef Fonske: \"Eerst twee jaartallen uitrekenen: wanneer geplant en wanneer beschermd. Dan van elkaar aftrekken.\""}},
- "aalst": {"room":"Pupillenschool","step":"De tikkende duif","img":"ar-aalst-duif","dir":110,
-  "q":"Boven de school vliegt een duif. Zoek haar.",
-  "g":{"tx":"In het kokertje aan haar poot zit een strookje: \"De eerste letter is lang, kort, kort: een D.\""},
-  "x":{"tx":"In het kokertje aan haar poot zit een strookje: \"De eerste letter is lang, kort, kort: een D. Het woord is een meervoud.\""}},
- "dendermonde": {"room":"gerechtshof","step":"De verkoolde snippers","img":"ar-dendermonde-perkament","dir":-120,
-  "q":"Er dwarrelt een smeulend blad door de lucht. Zoek het.",
-  "g":{"tx":"Een stukje van Leonies brief, nog warm: \"Zet de letters rechtop. De dikke rode woorden staan samen op één regel.\""},
-  "x":{"tx":"Een stukje van Leonies brief, nog warm: \"Begin bij de hoeken, daar is het papier verbrand. Een letter op zijn kop verraadt een snipper die nog half moet draaien.\""}},
- "liezele": {"room":"Sint-Jozefskerk","step":"De klok van de koster","img":"ar-liezele-kelk","dir":200,
-  "q":"Bij de kerk glanst iets dat je alleen door de camera ziet. Zoek het.",
-  "g":{"tx":"Een kelk van de koster! In de doek zit een briefje: \"De eerste letter is lang, kort, lang: een K.\""},
-  "x":{"tx":"Een kelk van de koster! In de doek zit een briefje: \"De eerste letter is drie korte slagen: een S. Het is de klok die luidt bij gevaar.\""}},
- "bornem": {"room":"bunkers in het veld","step":"De telefooncentrale","img":"ar-bornem-telefoon","dir":110,
-  "q":"Ergens boven het veld rinkelt iets. Zoek het.",
-  "g":{"tx":"Uit de hoorn kraakt de stem van de telefonist: \"Lees de wand van rechts naar links.\""},
-  "x":{"tx":"Uit de hoorn kraakt de stem van de telefonist: \"De letters staan gespiegeld, en de zin staat ook achterstevoren.\""}},
- "kortrijk": {"room":"Casinoplein","step":"De stapel enveloppen","img":"ar-kortrijk-zwaluw","dir":-140,
-  "q":"Boven het plein scheert een zwaluw. Zoek haar.",
-  "g":{"tx":"Een Leiezwaluw! In haar snavel zit een briefje van Tine: \"Concertzaal, school van de broeders, kazerne, postkantoor. In die volgorde.\""},
-  "x":{"tx":"Een Leiezwaluw! In haar snavel zit een briefje van Tine: \"Midden 1915 zat het gebouw vol soldaten. De veldpost kwam pas later.\""}}
+ "vangogh": {
+  "room": "Het Steen",
+  "step": "De schrijfkist van Kobe",
+  "img": "ar-vangogh-doek",
+  "dir": 140,
+  "q": "Boven de kaai zweeft iets in een gouden lijst. Zoek het.",
+  "g": {
+   "tx": "Het verdwenen doek! Op de achterkant krabbelde Kobe met potlood: \"Gevangenen van 1303 tot 1827. Tel de jaren.\""
+  },
+  "x": {
+   "tx": "Het verdwenen doek! Op de achterkant krabbelde Kobe met potlood: \"Bouw begonnen in 1200. Gevangenis van 1303 tot 1827. Vincent tekende in 1885.\""
+  }
+ },
+ "mechelen": {
+  "room": "hotelruïne",
+  "step": "Vind Odiel",
+  "img": "ar-mechelen-odiel",
+  "dir": -110,
+  "q": "Er fladdert iets rond de ruïne. Zoek het.",
+  "g": {
+   "tx": "Een piepklein stemmetje: \"Overdag hang ik waar niemand kijkt: onder het plafond, met mijn kop naar beneden. Kijk in de hoeken, niet op de vloer.\""
+  },
+  "x": {
+   "tx": "Een piepklein stemmetje: \"Niet alles wat donker is, ben ik. Ik hang ondersteboven, hoog en helemaal achteraan rechts.\""
+  },
+  "zet": {
+   "img": "@ar:mechelen-nachtcamera.jpg",
+   "spots": [
+    [
+     84,
+     27,
+     6
+    ]
+   ],
+   "alt": "Nachtcamerabeeld van het gelijkvloers van de hotelruïne, met betonnen pilaren en klimop"
+  }
+ },
+ "lier": {
+  "room": "Gevangenenpoort",
+  "step": "De gelopen inkt",
+  "img": "ar-lier-wouter",
+  "dir": 160,
+  "q": "Bij de poort hangt iets dat je alleen door de camera ziet. Zoek het.",
+  "g": {
+   "tx": "De geest van klerk Wouter fluistert: \"Het meisje moest vasten. Haar moeder mocht snel naar huis. Anna Cops moest zeven jaar weg.\""
+  },
+  "x": {
+   "tx": "De geest van klerk Wouter fluistert: \"Het meisje is Anneken Faes. De vrouw uit Lier is Anna Cops. De vrouw die niemand noemde is Cathelyne.\""
+  }
+ },
+ "druppel": {
+  "room": "Boom van het Groot Verdriet",
+  "step": "Het gescheurde viltje",
+  "img": "ar-druppel-viltje",
+  "dir": -80,
+  "q": "Een stukje van het viltje is weggewaaid. Het zweeft hier ergens.",
+  "g": {
+   "tx": "Op de achterkant schreef Fonske: \"Hoe oud? Trek het jaar van het planten af van het jaar van de bescherming.\""
+  },
+  "x": {
+   "tx": "Op de achterkant schreef Fonske: \"Eerst twee jaartallen uitrekenen: wanneer geplant en wanneer beschermd. Dan van elkaar aftrekken.\""
+  },
+  "rolTijd": {
+   "g": 8,
+   "x": 12
+  }
+ },
+ "aalst": {
+  "room": "Pupillenschool",
+  "step": "De tikkende duif",
+  "img": "ar-aalst-duif",
+  "dir": 110,
+  "q": "Boven de school vliegt een duif. Zoek haar.",
+  "g": {
+   "tx": "In het kokertje aan haar poot zit een strookje: \"De eerste letter is lang, kort, kort: een D.\""
+  },
+  "x": {
+   "tx": "In het kokertje aan haar poot zit een strookje: \"De eerste letter is lang, kort, kort: een D. Het woord is een meervoud.\""
+  }
+ },
+ "dendermonde": {
+  "uit": true
+ },
+ "liezele": {
+  "room": "Sint-Jozefskerk",
+  "step": "De klok van de koster",
+  "img": "ar-liezele-kelk",
+  "dir": 200,
+  "q": "Bij de kerk glanst iets dat je alleen door de camera ziet. Zoek het.",
+  "g": {
+   "tx": "Een kelk van de koster! In de doek zit een briefje: \"De eerste letter is lang, kort, lang: een K.\""
+  },
+  "x": {
+   "tx": "Een kelk van de koster! In de doek zit een briefje: \"De eerste letter is drie korte slagen: een S. Het is de klok die luidt bij gevaar.\""
+  }
+ },
+ "bornem": {
+  "uit": true
+ },
+ "kortrijk": {
+  "room": "Casinoplein",
+  "step": "De stapel enveloppen",
+  "img": "ar-kortrijk-zwaluw",
+  "dir": -140,
+  "q": "Boven het plein scheert een zwaluw. Zoek haar.",
+  "g": {
+   "tx": "Een Leiezwaluw! In haar snavel zit een briefje van Tine: \"Concertzaal, school van de broeders, kazerne, postkantoor. In die volgorde.\""
+  },
+  "x": {
+   "tx": "Een Leiezwaluw! In haar snavel zit een briefje van Tine: \"Midden 1915 zat het gebouw vol soldaten. De veldpost kwam pas later.\""
+  }
+ }
 }
