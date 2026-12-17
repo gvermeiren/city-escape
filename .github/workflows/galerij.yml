@@ -1,0 +1,52 @@
+# Galerij bijwerken: Glenn zet op een ingestuurd spel (issue) het label
+# "goedgekeurd" (spel komt in galerij.json) of "uit-galerij" (spel gaat eruit).
+name: Galerij
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency: galerij
+jobs:
+  galerij:
+    if: (github.event.label.name == 'goedgekeurd' || github.event.label.name == 'uit-galerij') && github.event.sender.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: galerij.json bijwerken
+        id: werk
+        env:
+          ACTIE: ${{ github.event.label.name }}
+          NR: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+        run: node .github/galerij.js
+      - name: Opslaan
+        if: steps.werk.outputs.ok == 'true'
+        env:
+          ACTIE: ${{ github.event.label.name }}
+          NR: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add galerij.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Galerij: $ACTIE #$NR"
+          git push
+      - name: Site opnieuw bouwen
+        if: steps.werk.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Antwoord op het issue
+        if: always() && steps.werk.outputs.antwoord != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NR: ${{ github.event.issue.number }}
+          OK: ${{ steps.werk.outputs.ok }}
+          ACTIE: ${{ github.event.label.name }}
+        run: |
+          gh issue comment "$NR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/antwoord.md"
+          if [ "$OK" = "true" ] && [ "$ACTIE" = "goedgekeurd" ]; then gh issue close "$NR" --repo "$GITHUB_REPOSITORY" --reason completed; fi
