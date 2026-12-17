@@ -1,0 +1,132 @@
+{
+ "vangogh": {
+  "room": "Het Steen",
+  "step": "De schrijfkist van Kobe",
+  "img": "ar-vangogh-doek",
+  "dir": 140,
+  "q": "Boven de kaai zweeft iets in een gouden lijst. Zoek het.",
+  "g": {
+   "tx": "Het verdwenen doek! Op de achterkant krabbelde Kobe met potlood: \"Gevangenen van 1303 tot 1827. Tel de jaren.\""
+  },
+  "x": {
+   "tx": "Het verdwenen doek! Op de achterkant krabbelde Kobe met potlood: \"Bouw begonnen in 1200. Gevangenis van 1303 tot 1827. Vincent tekende in 1885.\""
+  }
+ },
+ "mechelen": {
+  "room": "hotelruïne",
+  "step": "Vind Odiel",
+  "img": "ar-mechelen-odiel",
+  "dir": -110,
+  "q": "Er fladdert iets rond de ruïne. Zoek het.",
+  "g": {
+   "tx": "Een piepklein stemmetje: \"Overdag hang ik onder het plafond, met mijn kop naar beneden. Er hangt daar veel rommel, maar alleen ik heb oren.\""
+  },
+  "x": {
+   "tx": "Een piepklein stemmetje: \"Niet alles wat daar hangt, ben ik. Kijk hoog en ver naar rechts, en zoek twee puntige oortjes.\""
+  },
+  "zet": {
+   "img": "@ar:mechelen-nachtcamera.jpg",
+   "spots": [
+    [
+     84,
+     24,
+     4
+    ]
+   ],
+   "alt": "Nachtcamerabeeld van het gelijkvloers van de hotelruïne, met betonnen pilaren en klimop",
+   "text": "Dit is het gelijkvloers, gefilmd door de nachtcamera. Tik op Odiel.",
+   "g": {
+    "spotNote": "Elke misser kost 5 punten.",
+    "hints": [
+     "Lees de ontcijferde bladzijde nog eens: waar slaapt Odiel overdag?",
+     "Onder het plafond, met de kop naar beneden. Niet alles wat daar hangt, is Odiel: zoek de oren.",
+     "Rechtsboven, tegen het plafond, tussen de laatste twee pilaren."
+    ]
+   },
+   "x": {
+    "spotNote": "Elke misser kost 5 punten.",
+    "hints": [
+     "Lees de ontcijferde bladzijde nog eens.",
+     "Niet alles wat onder het plafond hangt, is Odiel. Alleen hij heeft oren.",
+     "Rechtsboven, tegen het plafond, tussen de laatste twee pilaren."
+    ]
+   }
+  },
+  "zaklamp": 9
+ },
+ "lier": {
+  "room": "Gevangenenpoort",
+  "step": "De gelopen inkt",
+  "img": "ar-lier-wouter",
+  "dir": 160,
+  "q": "Bij de poort hangt iets dat je alleen door de camera ziet. Zoek het.",
+  "g": {
+   "tx": "De geest van klerk Wouter fluistert: \"Het meisje moest vasten. Haar moeder mocht snel naar huis. Anna Cops moest zeven jaar weg.\""
+  },
+  "x": {
+   "tx": "De geest van klerk Wouter fluistert: \"Het meisje is Anneken Faes. De vrouw uit Lier is Anna Cops. De vrouw die niemand noemde is Cathelyne.\""
+  }
+ },
+ "druppel": {
+  "room": "Boom van het Groot Verdriet",
+  "step": "Het gescheurde viltje",
+  "img": "ar-druppel-viltje",
+  "dir": -80,
+  "q": "Een stukje van het viltje is weggewaaid. Het zweeft hier ergens.",
+  "g": {
+   "tx": "Op de achterkant schreef Fonske: \"Hoe oud? Trek het jaar van het planten af van het jaar van de bescherming.\""
+  },
+  "x": {
+   "tx": "Op de achterkant schreef Fonske: \"Eerst twee jaartallen uitrekenen: wanneer geplant en wanneer beschermd. Dan van elkaar aftrekken.\""
+  },
+  "rolTijd": {
+   "g": 8,
+   "x": 12
+  }
+ },
+ "aalst": {
+  "room": "Pupillenschool",
+  "step": "De tikkende duif",
+  "img": "ar-aalst-duif",
+  "dir": 110,
+  "q": "Boven de school vliegt een duif. Zoek haar.",
+  "g": {
+   "tx": "In het kokertje aan haar poot zit een strookje: \"De eerste letter is lang, kort, kort: een D.\""
+  },
+  "x": {
+   "tx": "In het kokertje aan haar poot zit een strookje: \"De eerste letter is lang, kort, kort: een D. Het woord is een meervoud.\""
+  }
+ },
+ "dendermonde": {
+  "uit": true
+ },
+ "liezele": {
+  "room": "Sint-Jozefskerk",
+  "step": "De klok van de koster",
+  "img": "ar-liezele-kelk",
+  "dir": 200,
+  "q": "Bij de kerk glanst iets dat je alleen door de camera ziet. Zoek het.",
+  "g": {
+   "tx": "Een kelk van de koster! In de doek zit een briefje: \"De eerste letter is lang, kort, lang: een K.\""
+  },
+  "x": {
+   "tx": "Een kelk van de koster! In de doek zit een briefje: \"De eerste letter is drie korte slagen: een S. Het is de klok die luidt bij gevaar.\""
+  }
+ },
+ "bornem": {
+  "uit": true
+ },
+ "kortrijk": {
+  "room": "Casinoplein",
+  "step": "De stapel enveloppen",
+  "img": "ar-kortrijk-zwaluw",
+  "dir": -140,
+  "q": "Boven het plein scheert een zwaluw. Zoek haar.",
+  "g": {
+   "tx": "Een Leiezwaluw! In haar snavel zit een briefje van Tine: \"Concertzaal, school van de broeders, kazerne, postkantoor. In die volgorde.\""
+  },
+  "x": {
+   "tx": "Een Leiezwaluw! In haar snavel zit een briefje van Tine: \"Midden 1915 zat het gebouw vol soldaten. De veldpost kwam pas later.\""
+  }
+ }
+}
