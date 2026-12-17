@@ -19,21 +19,38 @@
   "dir": -110,
   "q": "Er fladdert iets rond de ruïne. Zoek het.",
   "g": {
-   "tx": "Een piepklein stemmetje: \"Overdag hang ik waar niemand kijkt: onder het plafond, met mijn kop naar beneden. Kijk in de hoeken, niet op de vloer.\""
+   "tx": "Een piepklein stemmetje: \"Overdag hang ik onder het plafond, met mijn kop naar beneden. Er hangt daar veel rommel, maar alleen ik heb oren.\""
   },
   "x": {
-   "tx": "Een piepklein stemmetje: \"Niet alles wat donker is, ben ik. Ik hang ondersteboven, hoog en helemaal achteraan rechts.\""
+   "tx": "Een piepklein stemmetje: \"Niet alles wat daar hangt, ben ik. Kijk hoog en ver naar rechts, en zoek twee puntige oortjes.\""
   },
   "zet": {
    "img": "@ar:mechelen-nachtcamera.jpg",
    "spots": [
     [
      84,
-     27,
-     6
+     24,
+     4
     ]
    ],
-   "alt": "Nachtcamerabeeld van het gelijkvloers van de hotelruïne, met betonnen pilaren en klimop"
+   "alt": "Nachtcamerabeeld van het gelijkvloers van de hotelruïne, met betonnen pilaren en klimop",
+   "text": "Dit is het gelijkvloers, gefilmd door de nachtcamera. Tik op Odiel.",
+   "g": {
+    "spotNote": "Tik op Odiel. Elke misser kost 5 punten.",
+    "hints": [
+     "Lees de ontcijferde bladzijde nog eens: waar slaapt Odiel overdag?",
+     "Onder het plafond, met de kop naar beneden. Niet alles wat daar hangt, is Odiel: zoek de oren.",
+     "Rechtsboven, tegen het plafond, tussen de laatste twee pilaren."
+    ]
+   },
+   "x": {
+    "spotNote": "Tik op Odiel. Elke misser kost 5 punten.",
+    "hints": [
+     "Lees de ontcijferde bladzijde nog eens.",
+     "Niet alles wat onder het plafond hangt, is Odiel. Alleen hij heeft oren.",
+     "Rechtsboven, tegen het plafond, tussen de laatste twee pilaren."
+    ]
+   }
   }
  },
  "lier": {
