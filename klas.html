@@ -34,7 +34,7 @@ h2{font-size:30px;margin-bottom:10px}
 @media (min-width:700px){.form{grid-template-columns:2fr 1fr}}
 label{display:grid;gap:6px;font-weight:700}
 label small{font-weight:400;color:var(--mut)}
-select,input[type=number],input[type=url],input[type=text]{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);font-size:16px;width:100%}
+select,input[type=number],input[type=url],input[type=text],input[type=time]{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);font-size:16px;width:100%}
 .form .vol{grid-column:1/-1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #7d0f1f}
 .btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px}
@@ -74,10 +74,15 @@ footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><img src="img/kompas.svg" alt=""><div><h1>Met de klas</h1><p>Elke groep een eigen route</p></div><a class="terug" href="./">Alle spellen</a></div></header>
+<header><div class="wrap"><img src="img/kompas.svg" alt=""><div><h1>Met de klas</h1><p>Groepslinks voor leerkrachten</p></div><a class="terug" href="./">Alle spellen</a></div></header>
 <main class="wrap">
   <section class="geenprint">
-    <p>Speel een City Escape met de hele klas tegelijk. Elke groep krijgt een eigen link. Iedereen begint samen bij de start, daarna volgt elke groep de posten in een andere volgorde, zodat de groepen elkaar niet achternalopen. De finale is voor iedereen op dezelfde plek: wie is er eerst?</p>
+    <p>Speel een City Escape met de hele klas tegelijk. Elke groep krijgt een eigen link en de teamnaam staat al ingevuld. Hoe de groepen uit elkaar blijven, hangt van het spel af:</p>
+    <ul class="stappen">
+      <li><b>Andere volgorde per groep</b>, bij spellen waarin jullie zelf de volgorde kiezen. Iedereen begint samen bij de start, daarna gaat elke groep naar een andere post. De finale is voor iedereen dezelfde: wie is er eerst?</li>
+      <li><b>Gespreide start</b>, bij spellen met een vast verhaal. Alle groepen volgen dezelfde route, maar vertrekken na elkaar, bijvoorbeeld om de 10 minuten. Elke groep ziet in het spel haar vertrekuur.</li>
+    </ul>
+    <p>Zo werkt het:</p>
     <ol class="stappen">
       <li>Kies hieronder het spel en het aantal groepen.</li>
       <li>Laat elke groep de QR-code scannen, of stuur de link door (bv. via Smartschool of mail). Eén gsm per groep is genoeg.</li>
@@ -96,6 +101,13 @@ footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
         <input type="number" id="aantal" min="2" max="8" value="4" inputmode="numeric">
         <small id="maxuitleg"></small>
       </label>
+      <label id="vertrekvak" hidden>Eerste groep vertrekt om
+        <input type="time" id="vertrek" value="10:00">
+      </label>
+      <label id="tussenvak" hidden>Minuten tussen twee groepen
+        <input type="number" id="tussen" min="3" max="30" value="10" inputmode="numeric">
+        <small>Hoe langer het spel, hoe meer tijd ertussen. 10 minuten is een goed begin.</small>
+      </label>
       <label class="vol" id="eigenvak" hidden>Link van je eigen spel
         <input type="url" id="eigenlink" placeholder="Plak hier de deellink uit de maker (…/spellen/eigen.html#spel=…)">
         <small>Maak je spel in de <a href="maker.html">maker</a> en kopieer daar de deellink. Een gedownload spelbestand werkt hier niet: zet het dan zelf op een website.</small>
@@ -109,7 +121,7 @@ footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
     <h2 id="h-groepen" class="geenprint">De groepen</h2>
     <div class="rij geenprint">
       <button type="button" class="btn" id="printkaart">Print QR-kaartjes</button>
-      <button type="button" class="btn alt" id="printalles">Print overzicht met routes</button>
+      <button type="button" class="btn alt" id="printalles">Print overzicht</button>
       <button type="button" class="btn alt" id="kopieer">Kopieer alle links</button>
     </div>
     <div class="groepen" id="groepen"></div>
@@ -117,11 +129,12 @@ footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
 
   <section class="geenprint" aria-labelledby="h-tips">
     <h2 id="h-tips">Tips voor de begeleiding</h2>
+    <details><summary>Welk spel past bij welke manier?</summary>
+      <p>Een andere volgorde per groep kan alleen als het verhaal niet aan de volgorde hangt. Dat zijn de spellen waarin de spelers zelf de volgorde kiezen. In de andere spellen bouwt het verhaal post na post op, en daar vertrekken de groepen na elkaar.</p></details>
     <details><summary>Hoe kiest het spel de volgorde?</summary>
-      <p>Groep 1 speelt de gewone volgorde. De andere groepen beginnen na de start bij een andere post en lopen de lus vanaf daar verder. Sommige posten hebben iets nodig van een eerdere post (bijvoorbeeld de cijferschijf of een seintabel). Zo'n post schuift dan op tot na die eerdere post. Daarom staat bij elke groep de volledige route.</p>
-      <p>De routebeschrijving in het spel gaat soms uit van de gewone volgorde. Het spel zegt dat dan zelf, en het kompas en de kaart wijzen altijd de juiste plek aan.</p></details>
+      <p>Groep 1 speelt de gewone volgorde. De andere groepen beginnen na de start bij een andere post en lopen de lus vanaf daar verder. Sommige posten hebben iets nodig van een eerdere post (bijvoorbeeld de cijferschijf of een seintabel). Zo'n post schuift dan op tot na die eerdere post. Daarom staat bij elke groep de volledige route.</p></details>
     <details><summary>Afstand en tijd</summary>
-      <p>Wie halverwege de lus begint, wandelt wat meer, omdat die groep eerst naar haar eerste post moet en op het einde terug naar de start. Bij elke groep staat een schatting van de afstand. Reken op 15 tot 30 minuten extra voor de groepen met de langste route.</p></details>
+      <p>Bij een andere volgorde per groep: wie halverwege de lus begint, wandelt wat meer, omdat die groep eerst naar haar eerste post moet en op het einde terug naar de start. Bij elke groep staat een schatting van de afstand. Reken op 15 tot 30 minuten extra voor de groepen met de langste route.</p></details>
     <details><summary>Veilig en vlot</summary>
       <ul><li>Spreek een uur af waarop iedereen terug moet zijn, ook wie nog niet klaar is.</li>
       <li>Geef elke groep een nummer om de begeleider te bellen.</li>
@@ -153,10 +166,14 @@ async function laad() {
     if (v) VERSIE = v[1];
   } catch (e) {}
   const sel = $('#spel'), slugs = Object.keys(INFO).filter(s => DATA[s]).concat(Object.keys(DATA).filter(s => !INFO[s]));
-  sel.innerHTML = '<option value="">Kies een spel…</option>' + slugs.map(s => {
+  const opt = s => {
     const i = INFO[s] || {}, A = DATA[s];
     return `<option value="${esc(s)}">${esc((i.town ? i.town + ' · ' : '') + (i.title || A.title))}</option>`;
-  }).join('') + '<option value="eigen">Eigen spel uit de maker</option>';
+  };
+  const vrij = slugs.filter(s => DATA[s].vrij), vast = slugs.filter(s => !DATA[s].vrij);
+  sel.innerHTML = '<option value="">Kies een spel…</option>'
+    + `<optgroup label="Andere volgorde per groep">${vrij.map(opt).join('')}</optgroup>`
+    + `<optgroup label="Gespreide start (vast verhaal)">${vast.map(opt).join('')}<option value="eigen">Eigen spel uit de maker</option></optgroup>`;
   const q = new URLSearchParams(location.search);
   if (q.get('spel') && (DATA[q.get('spel')] || q.get('spel') === 'eigen')) sel.value = q.get('spel');
   if (q.get('groepen')) $('#aantal').value = q.get('groepen');
@@ -167,15 +184,21 @@ function toon() {
   const slug = $('#spel').value, A = DATA[slug], eigen = slug === 'eigen', info = INFO[slug] || {};
   $('#eigenvak').hidden = !eigen;
   const inp = $('#aantal');
-  const max = A ? Math.min(12, KLAS.maxGroepen(A)) : 8;
+  const anders = !!(A && A.vrij), gespreid = !!(A && !A.vrij) || eigen;
+  $('#vertrekvak').hidden = $('#tussenvak').hidden = !gespreid;
+  const max = anders ? Math.min(12, KLAS.maxGroepen(A)) : 12;
   inp.max = max;
   let G = Math.max(2, Math.min(max, parseInt(inp.value, 10) || 2));
-  $('#maxuitleg').textContent = A ? `Met dit spel kunnen tot ${max} groepen elk bij een andere post beginnen.` : eigen ? 'Tot 8 groepen.' : '';
+  $('#maxuitleg').textContent = anders ? `Met dit spel kunnen tot ${max} groepen elk bij een andere post beginnen.` : gespreid ? 'Tot 12 groepen.' : '';
+  const [vu, vm] = ($('#vertrek').value || '10:00').split(':').map(Number), tus = Math.max(1, parseInt($('#tussen').value, 10) || 10);
+  const uur = g => { const t = (vu * 60 + vm + (g - 1) * tus) % 1440; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const si = $('#spelinfo');
   if (A) {
     const n = A.rooms.filter(r => !r.final && !(A.vrij && r.opt)).length;
     si.hidden = false;
-    si.textContent = `${info.title || A.title}: ${n} posten en een finale${info.km ? ', ' + info.km + ' in de gewone volgorde' : ''}${info.duur ? ', ' + info.duur : ''}.` + (info.theme === 'Groote Oorlog' ? ' Dit spel heeft gesproken tekst: neem eventueel oortjes of een klein luidsprekertje mee.' : '');
+    si.textContent = `${info.title || A.title}: ${n} posten en een finale${info.km ? ', ' + info.km : ''}${info.duur ? ', ' + info.duur : ''}. `
+      + (anders ? 'De spelers kiezen in dit spel zelf de volgorde, dus elke groep krijgt een andere volgorde.' : 'Dit spel heeft een vast verhaal: alle groepen volgen dezelfde route en vertrekken na elkaar.')
+      + (info.theme === 'Groote Oorlog' ? ' Dit spel heeft gesproken tekst: neem eventueel oortjes of een klein luidsprekertje mee.' : '');
   } else si.hidden = true;
   const out = $('#groepen');
   if (!A && !eigen) { $('#uitvoer').hidden = true; return; }
@@ -184,13 +207,13 @@ function toon() {
     const v = $('#eigenlink').value.trim(), h = v.indexOf('#spel=');
     if (h < 0) { $('#uitvoer').hidden = true; return; }
     const pad = v.slice(0, h).split('?')[0];
-    link = g => pad + '?klas=' + g + '-' + G + v.slice(h);
-  } else link = g => basis + 'spellen/' + slug + '.html?' + (VERSIE ? 'v=' + VERSIE + '&' : '') + 'klas=' + g + '-' + G;
-  const plan = A ? KLAS.plan(A, G) : null;
+    link = g => pad + '?klas=' + g + '-' + G + '&vertrek=' + uur(g) + v.slice(h);
+  } else link = g => basis + 'spellen/' + slug + '.html?' + (VERSIE ? 'v=' + VERSIE + '&' : '') + 'klas=' + g + '-' + G + (gespreid ? '&vertrek=' + uur(g) : '');
+  const plan = anders ? KLAS.plan(A, G) : null;
   let h = '';
   for (let g = 1; g <= G; g++) {
     const url = link(g);
-    let route = '';
+    let route = gespreid ? `<p class="eerste">Vertrekt om ${uur(g)}</p>` : '';
     if (plan) {
       const o = plan[g - 1];
       route = `<p class="eerste">Na de start eerst naar: ${esc(A.rooms[o[1]].n)}</p><p class="km">${km(KLAS.meters(A, o))} wandelen</p>
@@ -212,6 +235,8 @@ $('#spel').addEventListener('change', toon);
 $('#aantal').addEventListener('input', toon);
 $('#aantal').addEventListener('change', () => { const i = $('#aantal'); i.value = Math.max(2, Math.min(+i.max || 8, parseInt(i.value, 10) || 2)); toon(); });
 $('#eigenlink').addEventListener('input', toon);
+$('#vertrek').addEventListener('input', toon);
+$('#tussen').addEventListener('input', toon);
 $('#groepen').addEventListener('click', e => { const b = e.target.closest('[data-kopieer]'); if (b) kopieer(b.dataset.kopieer); });
 $('#kopieer').addEventListener('click', () => kopieer(toon.links || ''));
 $('#printkaart').addEventListener('click', () => { document.body.classList.add('alleenkaart'); print(); });

@@ -1,5 +1,8 @@
-/* Klassenmodus: groepjes spelen tegelijk hetzelfde spel, elk met een andere volgorde van de posten.
-   Link: spellen/<slug>.html?klas=2-5  = groep 2 van 5.
+/* Klassenmodus: groepjes spelen tegelijk hetzelfde spel.
+   Link: spellen/<slug>.html?klas=2-5  = groep 2 van 5 (optioneel &vertrek=10:20).
+   Alleen spellen met order:'vrij' (het verhaal hangt niet aan de volgorde) krijgen per groep een andere volgorde.
+   Spellen met een vaste verhaallijn houden hun volgorde: de leerkracht laat de groepen dan na elkaar vertrekken.
+   Bij een andere volgorde geldt:
    - Post 1 (de start) speelt iedereen samen; de finale (weer bij de start) ook.
    - De posten daartussen schuiven per groep een stuk op (groep 1 = de gewone volgorde).
    - Een post die een vondst van een andere post nodig heeft (cijferschijf, seintabel, tekensleutel,
@@ -139,7 +142,8 @@
     var m = /(?:^|[?&])klas=(\d+)-(\d+)/.exec(location.search || '');
     if (!m) return null;
     var g = +m[1], G = +m[2];
-    return g >= 1 && G >= 2 && g <= G && G <= 30 ? { g: g, G: G } : null;
+    var v = /(?:^|[?&])vertrek=(\d{1,2})[:.h]?(\d{2})/.exec(location.search || '');
+    return g >= 1 && G >= 2 && g <= G && G <= 30 ? { g: g, G: G, vertrek: v ? (+v[1]) + ':' + v[2] : '' } : null;
   }
 
   var NOOT_ROUTE = 'Klassenmodus: jullie komen van een andere post dan in het verhaal. Volg vooral het kompas en de kaart. ';
@@ -149,6 +153,14 @@
   function zet(T) {
     var k = lees();
     if (!k || !T || !T.rooms || T.rooms.length < 4) return;
+    /* Een spel met een vaste verhaallijn houdt zijn volgorde: de groepen vertrekken dan na elkaar (gespreide start) */
+    if (T.order !== 'vrij') {
+      T.id = T.id + '-groep' + k.g + 'v' + k.G;
+      T.klas = { g: k.g, G: k.G, gespreid: true, vertrek: k.vertrek };
+      window.addEventListener('DOMContentLoaded', toon);
+      if (document.readyState !== 'loading') setTimeout(toon);
+      return;
+    }
     var R = T.rooms, A = analyse(T), order = route(A, k.g, k.G);
     var nieuw = order.map(function (i) { return R[i]; });
     var waar = {};
@@ -218,7 +230,9 @@
       d.className = 'klasband';
       d.innerHTML = '<b></b><span></span>';
       d.firstChild.textContent = 'Klassenmodus · groep ' + T.klas.g + ' van ' + T.klas.G;
-      d.lastChild.textContent = 'Iedereen begint samen bij de start. Daarna volgt elke groep een eigen volgorde van de posten, zodat jullie elkaar niet achternalopen. De finale is voor iedereen op dezelfde plek.';
+      d.lastChild.textContent = T.klas.gespreid
+        ? (T.klas.vertrek ? 'Jullie vertrekken om ' + T.klas.vertrek + '. ' : '') + 'De groepen vertrekken na elkaar en volgen hetzelfde verhaal. Haal je een andere groep in? Loop dan gewoon door naar de volgende post. De finale is voor iedereen op dezelfde plek.'
+        : 'Iedereen begint samen bij de start. Daarna volgt elke groep een eigen volgorde van de posten, zodat jullie elkaar niet achternalopen. De finale is voor iedereen op dezelfde plek.';
       var sec = app.querySelector('.sec .wrap, .sec') || app;
       sec.insertBefore(d, sec.firstChild);
     };
