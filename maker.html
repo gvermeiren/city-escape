@@ -89,6 +89,8 @@ details.x summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;al
 .check li{margin:2px 0}
 .check .bad{color:var(--bad)}
 .klaar{border:2px solid var(--brass)}
+.vink{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:600}
+.vink input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--brass)}
 .link{font:14px/1.4 ui-monospace,monospace;word-break:break-all;background:var(--deep);border-radius:10px;padding:8px 10px;max-height:5.8em;overflow:auto;margin-top:10px}
 details.help{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin-bottom:10px}
 details.help summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
@@ -167,6 +169,20 @@ footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center
       </div>
       <p class="small" id="linkinfo"></p>
       <div class="link" id="link" hidden></div>
+    </div>
+    <div class="card" id="insturen">
+      <h3>Stuur je spel in voor de galerij</h3>
+      <p class="small" style="margin:6px 0 0">Trots op je spel? Stuur het in. Na een korte controle komt het in de <a href="galerij.html">galerij</a>, waar iedereen het kan spelen. Je eigen foto's gaan niet mee: in de galerij staan de tekeningen.</p>
+      <label class="f" for="gm">Je naam in de galerij <span class="small">(voornaam, bijnaam of groep; mag leeg blijven)</span></label>
+      <input type="text" id="gm" data-g="gm" maxlength="40" placeholder="bv. De Speurneuzen van klas 5B">
+      <label class="f" for="go">Over je spel <span class="small">(één of twee zinnen voor de galerij)</span></label>
+      <textarea id="go" data-g="go" rows="2" maxlength="240" placeholder="bv. Een speurtocht langs de oude kerk en de molen, met een draak in het park."></textarea>
+      <label class="vink"><input type="checkbox" id="gok"> De route loopt over openbare plaatsen en ik heb ze zelf gewandeld of laten testen.</label>
+      <div class="row">
+        <button class="btn gold" type="button" id="gstuur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg>Insturen met GitHub</button>
+        <button class="btn alt" type="button" id="gmail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Insturen met mail</button>
+      </div>
+      <p class="small" id="ginfo" style="margin:10px 0 0">Insturen met GitHub vraagt een gratis GitHub-account. De link van je spel staat al ingevuld; je tikt alleen nog op <b>Create</b>.</p>
     </div>
     <div class="card">
       <h3>Je ontwerp</h3>
@@ -407,6 +423,28 @@ $('#down').onclick=async()=>{const f=fouten();if(f.length&&!confirm('Je spel is 
   const blob=new Blob([page],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=slug(data.t)+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast('Bestand gedownload: '+a.download)}catch(err){toast('Downloaden lukt nu niet. Controleer je internet.')}
  b.disabled=false};
+
+/* ---------- insturen voor de galerij ---------- */
+const REPO='gvermeiren/city-escape';
+const INSTUUR_MAIL='';// vul een adres in om ook de mailknop te tonen
+if(INSTUUR_MAIL)$('#gmail').hidden=false;
+const magInsturen=()=>{const f=fouten();if(f.length){toast('Je spel is nog niet af: '+f[0]);$('#nazicht').scrollIntoView({behavior:'smooth',block:'center'});return false}
+ if(!$('#gok').checked){toast('Vink eerst aan dat de route openbaar is en getest.');$('#gok').focus();return false}return true};
+const kopieer=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+$('#gstuur').onclick=async()=>{if(!magInsturen())return;
+ const link=spelLink(),gekopieerd=await kopieer(link),e=encodeURIComponent;
+ const basis=`https://github.com/${REPO}/issues/new?template=galerij.yml&title=${e('Galerij: '+(D.t||'Mijn city escape'))}&plaats=${e(D.w||'')}&maker=${e(D.gm||'')}&over=${e(D.go||'')}`;
+ const url=basis.length+link.length<7500?basis+'&link='+e(link):basis;
+ if(url===basis){$('#link').textContent=link;$('#link').hidden=false}
+ window.open(url,'_blank','noopener');
+ $('#ginfo').innerHTML=url===basis?(gekopieerd?'Je link is lang, dus hij is <b>gekopieerd</b>: plak hem op GitHub in het vak <b>Link van je spel</b>.':'Je link is lang: kopieer hem hierboven en plak hem op GitHub in het vak <b>Link van je spel</b>.'):'Op GitHub staat alles ingevuld. Tik op <b>Create</b> om in te sturen. Je krijgt bericht als je spel in de galerij staat.'};
+$('#gmail').onclick=async()=>{if(!magInsturen())return;
+ const link=spelLink(),gekopieerd=await kopieer(link),e=encodeURIComponent;
+ const tekst=`Titel: ${D.t||''}\nPlaats: ${D.w||''}\nNaam in de galerij: ${D.gm||''}\nOver het spel: ${D.go||''}\n\nLink van het spel:\n`;
+ const kort=tekst.length+link.length<1800;
+ location.href=`mailto:${INSTUUR_MAIL}?subject=${e('Galerij: '+(D.t||'Mijn city escape'))}&body=${e(tekst+(kort?link:'(plak hier de link)'))}`;
+ if(!kort){$('#link').textContent=link;$('#link').hidden=false;$('#ginfo').innerHTML=gekopieerd?'Je link is lang, dus hij is <b>gekopieerd</b>: plak hem in je mail.':'Je link is lang: kopieer hem hierboven en plak hem in je mail.'}};
+if(location.hash==='#insturen')setTimeout(()=>$('#insturen').scrollIntoView({block:'start'}),400);
 
 const open=d=>{D=heel(d);act=0;document.querySelectorAll('[data-g]').forEach(el=>{el.value=D[el.dataset.g]||(el.tagName==='SELECT'?'50':'')});tekenStart();tekenPosten();bewaar();
  const pts=D.p.filter(p=>p.la!=null).map(p=>[p.la,p.lo]);if(kaart&&pts.length)kaart.fitBounds(pts,{padding:[40,40],maxZoom:17});toast('Spel geopend om aan te passen')};

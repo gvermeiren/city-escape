@@ -1,0 +1,32 @@
+name: Spel insturen voor de galerij
+description: Stuur een spel in dat je met de maker bouwde. Na een controle komt het in de galerij.
+title: "Galerij: "
+labels: ["galerij"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bedankt om je spel in te sturen! Na een korte controle komt het in de [galerij](https://gvermeiren.github.io/city-escape/galerij.html). Je krijgt hier bericht.
+        Kom je van de maker, dan staat alles al ingevuld: tik onderaan op **Create**.
+  - type: textarea
+    id: link
+    attributes:
+      label: Link van je spel
+      description: De link die je krijgt met "Deel de link" in de maker (begint met https://gvermeiren.github.io/city-escape/spellen/eigen.html#spel=).
+    validations:
+      required: true
+  - type: input
+    id: plaats
+    attributes:
+      label: Plaats
+      description: Waar speel je het spel? Bijvoorbeeld "Mechelen, Vrijbroekpark".
+  - type: input
+    id: maker
+    attributes:
+      label: Je naam in de galerij
+      description: Voornaam, bijnaam of groep. Mag leeg blijven.
+  - type: textarea
+    id: over
+    attributes:
+      label: Over je spel
+      description: Eén of twee zinnen voor de galerij.

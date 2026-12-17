@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Galerij · City Escape</title>
+<meta name="description" content="Spellen die spelers zelf maakten met de City Escape-maker. Kies een spel en speel het meteen op je gsm.">
+<meta name="theme-color" content="#0e2026">
+<link rel="icon" href="img/kompas.svg" type="image/svg+xml">
+<style>
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0e2026;--deep:#0a1a1f;--card:#15363d;--card2:#1a3f47;--line:#2b5560;--ink:#f3ede4;--mut:#b6c8c8;--red:#e0283f;--brass:#d9a441;--glow:#ffd36b;--ok:#7fe0a3;--bad:#ff8a98;--shade:rgba(0,0,0,.35)}
+:root.dag{color-scheme:light;--bg:#f3ede2;--deep:#e8dfcf;--card:#fffaf1;--card2:#fbf3e4;--line:#d6c7ae;--ink:#1f1a14;--mut:#5f574b;--red:#c8102e;--glow:#94600f;--ok:#1d7a3e;--bad:#b3132b;--shade:rgba(80,60,20,.16)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hero{position:relative;min-height:min(48vw,230px);display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(180deg,#0b2a35 0%,#174652 55%,#0e2026 100%);padding-top:env(safe-area-inset-top)}
+.dag .hero{background:linear-gradient(180deg,#8cc2dc 0%,#cfe6ee 60%,#f3ede2 100%)}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(8,22,26,.85))}
+.dag .hero::after{background:linear-gradient(180deg,transparent 35%,rgba(20,14,6,.65))}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-bottom:16px;display:flex;align-items:flex-end;gap:14px}
+.hero .seal{width:56px;height:56px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.hero h1{font-size:40px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.hero p{margin:2px 0 0;color:#f6e7c4;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.hero .terug{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:2;padding:6px 12px;border-radius:999px;background:rgba(6,16,20,.72);color:#f6e7c4;font-weight:700;font-size:14px;text-decoration:none}
+.lead{margin:18px 0 0;font-size:17px}
+section{padding:22px 0 6px}
+h2{font-size:30px;margin-bottom:10px}
+h3{font-size:24px}
+.mut{color:var(--mut)}
+.small{font-size:14px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px var(--shade)}
+label.f{display:block;font-weight:700;margin:12px 0 4px}
+label.f .small{font-weight:400}
+input[type=text],input[type=search],select,textarea{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);font-size:16px}
+textarea{min-height:92px;resize:vertical;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #8e1123}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px}
+.btn.gold{background:var(--brass);color:#2a1a05;box-shadow:0 3px 0 #8a6220}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+/* kaart */
+.zoek{display:flex;gap:8px;margin-top:16px}
+.teller{margin:10px 0 0}
+.spel{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start}
+@media (max-width:480px){.spel{grid-template-columns:96px 1fr}}
+.schets{width:100%;aspect-ratio:1;border-radius:12px;background:var(--deep);border:1px solid var(--line)}
+.schets .lijn{fill:none;stroke:var(--brass);stroke-width:2.2;stroke-dasharray:5 4;stroke-linecap:round}
+.schets circle{fill:var(--red);stroke:#fff;stroke-width:1.5}
+.schets circle.fin{fill:#1d5f73}
+.schets text{fill:#fff;font:800 9px 'Barlow Condensed',sans-serif;text-anchor:middle;dominant-baseline:central}
+.spel h3{font-size:26px}
+.spel .waar{margin:2px 0 0;font-weight:700;color:var(--glow)}
+.spel .over{margin:8px 0 0}
+.feit{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:0;list-style:none}
+.feit li{padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--deep);font-size:14px;font-weight:600}
+.leeg{text-align:center}
+footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="bg" id="kop" alt="">
+  <a class="terug" href="./">← Alle spellen</a>
+  <div class="wrap"><img class="seal" src="img/kompas.svg" alt=""><div><h1>Galerij</h1><p>Spellen van spelers, voor spelers</p></div></div>
+</header>
+
+<main class="wrap">
+  <p class="lead">Deze spellen maakten spelers zelf met de <a href="maker.html">maker</a>. Elk spel is nagekeken voor het hier verscheen. Kies er een en speel het meteen op je gsm, zonder app of account.</p>
+  <form class="zoek" role="search" id="zoekform"><input type="search" id="zoek" placeholder="Zoek op plaats of titel" aria-label="Zoek op plaats of titel"></form>
+  <p class="small teller" id="teller" aria-live="polite"></p>
+  <section aria-label="Spellen" style="padding-top:12px"><div id="lijst"><p class="small">Even laden…</p></div></section>
+
+  <section aria-labelledby="h-zelf">
+    <h2 id="h-zelf">Zelf een spel in de galerij?</h2>
+    <div class="card">
+      <p style="margin:0">Maak je spel met de maker, probeer het uit en tik dan onderaan op <b>Stuur je spel in voor de galerij</b>. Na een korte controle staat het hier.</p>
+      <div class="row"><a class="btn" href="maker.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Naar de maker</a>
+      <a class="btn alt" href="maker.html#insturen">Ik heb al een spel</a></div>
+    </div>
+    <details class="help"><summary>Wie kijkt de spellen na?</summary>
+      <p>Elk ingestuurd spel wordt nagekeken voor het in de galerij komt: of de posten op openbare plaatsen liggen, of het spel werkt en of de teksten geschikt zijn voor iedereen. De makers blijven verantwoordelijk voor hun eigen spel. Let zoals altijd op het verkeer.</p>
+      <p>Klopt er iets niet aan een spel, of is een plek niet meer bereikbaar? Laat het weten via <a href="https://github.com/gvermeiren/city-escape/issues">GitHub</a>.</p></details>
+  </section>
+</main>
+<footer>City Escape · Barlow-lettertype onder SIL Open Font License</footer>
+
+<script src="maker/lz-string.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const SPELER='spellen/eigen.html';
+
+// Dag of avond, volgens de zon in Vlaanderen (zoals op de startpagina). #dag of #avond forceert het.
+const dag=(()=>{const h=location.hash.replace('#','');if(h==='dag'||h==='avond')return h==='dag';
+ const lat=51,lon=4.4,now=new Date(),r=Math.PI/180,doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+ const decl=23.44*r*Math.sin(2*Math.PI*(284+doy)/365),cosH=(Math.sin(-0.833*r)-Math.sin(lat*r)*Math.sin(decl))/(Math.cos(lat*r)*Math.cos(decl));
+ const H=Math.acos(Math.max(-1,Math.min(1,cosH)))/r,B=2*Math.PI*(doy-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+ const noon=720-4*lon-eot,rise=noon-4*H,set=noon+4*H,m=now.getUTCHours()*60+now.getUTCMinutes();return m>rise&&m<set})();
+document.documentElement.classList.toggle('dag',dag);
+document.querySelector('meta[name=theme-color]').content=dag?'#f3ede2':'#0e2026';
+$('#kop').src='img/kop-'+(dag?'dag':'avond')+'.jpg';
+
+const lees=s=>{try{const d=JSON.parse(LZString.decompressFromEncodedURIComponent(s));return d&&Array.isArray(d.p)&&d.p.length>=2?d:null}catch(e){return null}};
+const afstand=(a,b)=>{const r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r,x=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const km=p=>p.slice(1).reduce((s,q,i)=>s+afstand(p[i],q),0)*1.25;// hemelsbreed + omwegen
+const nl=(x,d=1)=>x.toLocaleString('nl-BE',{maximumFractionDigits:d,minimumFractionDigits:0});
+const duur=(k,n)=>{const min=k/4*60+n*8;return min<60?'± '+Math.max(15,Math.round(min/15)*15)+' min':'± '+nl(Math.round(min/30)/2)+' uur'};
+// kleine routeschets zonder kaart: posten genummerd, finale in blauw
+const schets=p=>{const la=p.map(q=>q.la),lo=p.map(q=>q.lo),c=Math.cos(la[0]*Math.PI/180);
+ const x0=Math.min(...lo)*c,x1=Math.max(...lo)*c,y0=Math.min(...la),y1=Math.max(...la),w=Math.max(x1-x0,y1-y0,1e-4),S=100,m=12;
+ const pt=q=>[m+((q.lo*c-x0)+(w-(x1-x0))/2)/w*(S-2*m),m+((y1-q.la)+(w-(y1-y0))/2)/w*(S-2*m)];
+ const P=p.map(pt);
+ return `<svg class="schets" viewBox="0 0 ${S} ${S}" aria-hidden="true"><polyline class="lijn" points="${P.map(v=>v.map(n=>n.toFixed(1)).join(',')).join(' ')}"/>${P.map((v,i)=>{const fin=i===P.length-1;return `<circle class="${fin?'fin':''}" cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="6"/><text x="${v[0].toFixed(1)}" y="${v[1].toFixed(1)}">${fin?'★':i+1}</text>`}).join('')}</svg>`};
+
+let SPELLEN=[];
+const kaart=s=>{const d=s.d,p=d.p,k=km(p),waar=s.plaats||d.w||'',start=p[0],expert=p.some(q=>q.x&&Object.keys(q.x).length);
+ return `<article class="card spel">${schets(p)}<div>
+  <h3>${esc(d.t||'Naamloos spel')}</h3>
+  ${waar?`<p class="waar">${esc(waar)}</p>`:''}
+  ${s.over?`<p class="over">${esc(s.over)}</p>`:''}
+  <ul class="feit"><li>${p.length-1} posten + finale</li><li>± ${nl(Math.max(.5,Math.round(k*2)/2))} km</li><li>${duur(k,p.length)}</li>${expert?'<li>Gezin of Expert</li>':''}</ul>
+  <p class="small" style="margin:8px 0 0">${s.maker?'Gemaakt door '+esc(s.maker):'Gemaakt met de maker'}${s.datum?' · in de galerij sinds '+esc(new Date(s.datum+'T12:00').toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'})):''}</p>
+  <div class="row"><a class="btn" href="${esc(SPELER+'#spel='+s.spel)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>Speel</a>
+  <a class="btn alt sm" href="https://www.openstreetmap.org/?mlat=${+start.la}&amp;mlon=${+start.lo}#map=17/${+start.la}/${+start.lo}" target="_blank" rel="noopener">Startpunt op de kaart</a></div>
+ </div></article>`};
+const toon=()=>{const q=$('#zoek').value.trim().toLowerCase(),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const lijst=SPELLEN.filter(s=>!q||norm([s.d.t,s.plaats,s.d.w,s.maker,s.over].join(' ')).includes(norm(q)));
+ $('#teller').textContent=SPELLEN.length?(q?lijst.length+' van '+SPELLEN.length+' spellen':SPELLEN.length+(SPELLEN.length===1?' spel':' spellen')):'';
+ $('#lijst').innerHTML=lijst.length?lijst.map(kaart).join(''):SPELLEN.length?'<p class="small">Geen spel gevonden. Probeer een andere plaats.</p>':`<div class="card leeg"><p style="margin:0"><b>Nog geen spellen in de galerij.</b></p><p class="small" style="margin:6px 0 0">Wordt jouw spel het eerste?</p><div class="row" style="justify-content:center"><a class="btn" href="maker.html">Maak een spel</a></div></div>`};
+$('#zoek').addEventListener('input',toon);$('#zoekform').onsubmit=e=>{e.preventDefault();$('#zoek').blur()};
+fetch('galerij.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+ SPELLEN=(Array.isArray(j)?j:[]).map(s=>Object.assign({},s,{d:lees(s.spel)})).filter(s=>s.d);toon()
+}).catch(()=>{$('#lijst').innerHTML='<p class="small">De galerij kan nu niet geladen worden. Controleer je internet en probeer opnieuw.</p>'});
+}
+</script>
+</body>
+</html>
