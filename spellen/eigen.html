@@ -899,7 +899,8 @@ render();
  const KEY='cityescape-'+T.id,ARK=KEY+'-ar';
  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const st=()=>{try{const S=JSON.parse(localStorage.getItem(KEY));if(!S||S.phase!=='room')return null;const r=T.rooms[S.i];const s=r&&r.steps[S.step];return s&&s.ar?{s,k:S.i+'-'+S.step,a:Object.assign({},s.ar,s.ar[S.lvl]||{})}:null}catch(e){return null}};
- const seen=()=>{try{return JSON.parse(localStorage.getItem(ARK))||{}}catch(e){return {}}};
+ const t0=()=>{try{return (JSON.parse(localStorage.getItem(KEY))||{}).t0||0}catch(e){return 0}};
+ const seen=()=>{try{const v=JSON.parse(localStorage.getItem(ARK))||{};return v.t0===t0()?v:{t0:t0()}}catch(e){return {t0:t0()}}};
  const mark=k=>{const v=seen();v[k]=1;try{localStorage.setItem(ARK,JSON.stringify(v))}catch(e){}};
  const css=document.createElement('style');css.textContent=`
  .arbox{margin:12px 0;padding:12px 14px;border-radius:12px;border:2px dashed var(--brass);background:rgba(217,164,65,.08)}
