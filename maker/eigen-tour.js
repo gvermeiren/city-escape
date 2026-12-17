@@ -61,6 +61,10 @@ const EIGEN_TOUR=(D=>{
     s=Object.assign(tekst(),{cipher:str(o.msg).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),key});
     if(!hints.length)hints.push('Open de cijferschijf bij jullie vondsten. Zet de binnen-A onder de buiten-'+key+' en zoek elke letter van het geheimschrift op de binnenring.');
     hints.push('Het antwoord is: '+a+'.');
+   }else if(ty==='ar'){
+    s=Object.assign(tekst(),{ar:{o:str(o.ao).slice(0,8)||'🗝️',tx:str(o.msg),img:foto(o.aimg)||undefined}});
+    if(!hints.length)hints.push('Tik op Open de AR-camera en draai langzaam helemaal rond. Een pijl wijst de kant op.');
+    hints.push('Het antwoord is: '+a+'.');
    }else if(ty==='spiegel'){
     s=Object.assign(tekst(),{mtext:str(o.msg),mirror:'h'});
     if(!hints.length)hints.push('Houd de gsm voor een spiegel of een raam, of lees de letters van rechts naar links.');

@@ -27,6 +27,8 @@ with tempfile.TemporaryDirectory() as tmp:
 extra = ('<style>.een-niveau .lvl{display:none}</style>\n'
          '<!--EIGEN-DATA-->\n')
 page = page.replace('</head>', extra + '</head>', 1)
+ar = open(os.path.join(here, 'ar.js'), encoding='utf-8').read()
+page = page[:page.rindex('</body>')] + '<script>\n' + ar + '</script>\n' + page[page.rindex('</body>'):]
 page = page.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
 dst = os.path.join(repo, 'spellen', 'eigen.html')
 open(dst, 'w', encoding='utf-8').write(page)
