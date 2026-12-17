@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maak je eigen city escape · City Escape</title>
+<meta name="description" content="Maak zelf een city escape: zet posten op de kaart, schrijf een verhaal en een opdracht per post, en deel het spel met een link of als bestand.">
+<meta name="theme-color" content="#0e2026">
+<link rel="icon" href="img/kompas.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0e2026;--deep:#0a1a1f;--card:#15363d;--card2:#1a3f47;--line:#2b5560;--ink:#f3ede4;--mut:#b6c8c8;--red:#e0283f;--brass:#d9a441;--glow:#ffd36b;--ok:#7fe0a3;--bad:#ff8a98;--shade:rgba(0,0,0,.35)}
+:root.dag{color-scheme:light;--bg:#f3ede2;--deep:#e8dfcf;--card:#fffaf1;--card2:#fbf3e4;--line:#d6c7ae;--ink:#1f1a14;--mut:#5f574b;--red:#c8102e;--glow:#94600f;--ok:#1d7a3e;--bad:#b3132b;--shade:rgba(80,60,20,.16)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hero{position:relative;min-height:min(48vw,230px);display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(180deg,#0b2a35 0%,#174652 55%,#0e2026 100%);padding-top:env(safe-area-inset-top)}
+.dag .hero{background:linear-gradient(180deg,#8cc2dc 0%,#cfe6ee 60%,#f3ede2 100%)}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(8,22,26,.85))}
+.dag .hero::after{background:linear-gradient(180deg,transparent 35%,rgba(20,14,6,.65))}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-bottom:16px;display:flex;align-items:flex-end;gap:14px}
+.hero .seal{width:56px;height:56px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.hero h1{font-size:40px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.hero p{margin:2px 0 0;color:#f6e7c4;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.hero .terug{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:2;padding:6px 12px;border-radius:999px;background:rgba(6,16,20,.72);color:#f6e7c4;font-weight:700;font-size:14px;text-decoration:none}
+.lead{margin:18px 0 0;font-size:17px}
+section{padding:22px 0 6px}
+h2{font-size:30px;margin-bottom:10px}
+h3{font-size:24px}
+.mut{color:var(--mut)}
+.small{font-size:14px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px var(--shade)}
+label.f{display:block;font-weight:700;margin:12px 0 4px}
+label.f .small{font-weight:400}
+input[type=text],input[type=search],select,textarea{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);font-size:16px}
+textarea{min-height:92px;resize:vertical;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #8e1123}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px}
+.btn.gold{background:var(--brass);color:#2a1a05;box-shadow:0 3px 0 #8a6220}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+/* kaart */
+#kaart{height:min(62vh,420px);border-radius:14px;border:1px solid var(--line);background:var(--deep);z-index:0}
+.kaartbalk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.kaartbalk form{display:flex;gap:8px;flex:1 1 280px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
+.chips button{flex:none;min-height:38px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#2a1a05}
+.chips button.leeg{border-style:dashed}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c8102e;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pin b{transform:rotate(45deg);color:#fff;font:800 15px 'Barlow Condensed',sans-serif}
+.pin.akt{background:#d9a441}.pin.akt b{color:#2a1a05}
+.pin.fin{background:#1d5f73}
+/* posten */
+.post{border-left:5px solid var(--brass)}
+.post.fin{border-left-color:#5fb4cf}
+.post .kop{display:flex;gap:10px;align-items:center}
+.post .num{flex:none;width:40px;height:40px;border-radius:10px;background:var(--brass);color:#2a1a05;display:grid;place-items:center;font:800 24px 'Barlow Condensed',sans-serif}
+.post.fin .num{background:#5fb4cf;font-size:15px}
+.post .kop input{font-weight:700;font-size:18px}
+.post .tools{display:flex;gap:4px;flex:none}
+.post .tools button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--deep);cursor:pointer;font-weight:800}
+.plek{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;font-weight:600}
+.plek .ok{color:var(--ok)}.plek .nee{color:var(--bad)}
+.opdr{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:14px}
+details.x{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:0 12px}
+details.x summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.foto{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.foto img{width:96px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.opts .opt{display:flex;gap:8px;align-items:center;margin-top:6px}
+.opts .opt input[type=radio]{width:22px;height:22px;accent-color:var(--brass);flex:none}
+.check{margin:8px 0 0;padding-left:20px}
+.check li{margin:2px 0}
+.check .bad{color:var(--bad)}
+.klaar{border:2px solid var(--brass)}
+.link{font:14px/1.4 ui-monospace,monospace;word-break:break-all;background:var(--deep);border-radius:10px;padding:8px 10px;max-height:5.8em;overflow:auto;margin-top:10px}
+details.help{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin-bottom:10px}
+details.help summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary::after{content:"+";font-size:22px;line-height:1;color:var(--glow)}
+details.help[open] summary::after{content:"–"}
+details.help p,details.help ul{margin:0 0 12px}
+footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;color:var(--mut);font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1000;background:var(--card2);border:2px solid var(--brass);border-radius:12px;padding:10px 16px;font-weight:700;display:none;max-width:90vw}
+#toast.on{display:block}
+.dlg{position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,.6);display:none;place-items:center;padding:16px}
+.dlg.on{display:grid}
+.dlg .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:100%;max-width:480px;display:grid;gap:12px}
+.dlg p{margin:0}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="bg" id="kop" alt="">
+  <a class="terug" href="./">← Alle spellen</a>
+  <div class="wrap"><img class="seal" src="img/kompas.svg" alt=""><div><h1>Maak je eigen spel</h1><p>Je eigen city escape, in je eigen buurt</p></div></div>
+</header>
+
+<main class="wrap">
+  <p class="lead">Zet posten op de kaart, schrijf bij elke post een stukje verhaal en een opdracht, en deel je spel met een link. Spelers lopen dan met hun gsm van post tot post, net als bij de andere spellen. Je hebt geen account nodig: alles blijft op dit toestel tot je het deelt.</p>
+
+  <section aria-labelledby="h-spel">
+    <h2 id="h-spel">1. Je spel</h2>
+    <div class="card">
+      <label class="f" for="t">Titel</label>
+      <input type="text" id="t" data-g="t" maxlength="60" placeholder="bv. De verdwenen sleutel">
+      <div class="two">
+        <div><label class="f" for="w">Plaats</label><input type="text" id="w" data-g="w" maxlength="60" placeholder="bv. Mechelen, Vrijbroekpark"></div>
+        <div><label class="f" for="s">Wie stuurt de spelers op pad? <span class="small">(personage)</span></label><input type="text" id="s" data-g="s" maxlength="40" placeholder="bv. Tante Mie"></div>
+      </div>
+      <label class="f" for="i">Startbrief <span class="small">(wat er aan de hand is en waarom de spelers op pad gaan)</span></label>
+      <textarea id="i" data-g="i" rows="4" maxlength="1500" placeholder="Beste speurders, ik heb jullie hulp nodig…"></textarea>
+      <label class="f">Startbeeld <span class="small">(optioneel, een foto van de startplek)</span></label>
+      <div class="foto" id="startfoto"></div>
+      <div class="two">
+        <div><label class="f" for="dt">Titel van het einde</label><input type="text" id="dt" data-g="dt" maxlength="60" placeholder="bv. De sleutel is terecht!"></div>
+        <div><label class="f" for="rad">Wanneer gaat een post open?</label>
+          <select id="rad" data-g="rad"><option value="30">Binnen 30 meter (smalle straatjes)</option><option value="50" selected>Binnen 50 meter (gewoon)</option><option value="80">Binnen 80 meter (park, bos, veel bomen)</option></select></div>
+      </div>
+      <label class="f" for="o">Eindtekst <span class="small">(getoond na de finale)</span></label>
+      <textarea id="o" data-g="o" rows="3" maxlength="1500" placeholder="Proficiat! Dankzij jullie…"></textarea>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-kaart">
+    <h2 id="h-kaart">2. De posten op de kaart</h2>
+    <p class="small" style="margin-top:-4px">Kies een post in de rij onder de kaart en tik op de kaart waar hij moet komen. Je kan een speld ook verslepen. De laatste post is de finale: leg die bij de start als je een lus wil.</p>
+    <div class="kaartbalk">
+      <form id="zoek" role="search"><input type="search" id="zoekq" placeholder="Zoek een adres of plek" aria-label="Zoek een adres of plek"><button class="btn alt sm" type="submit">Zoek</button></form>
+      <button class="btn alt sm" type="button" id="hier"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="8"/></svg>Waar ben ik?</button>
+    </div>
+    <div id="kaart" role="application" aria-label="Kaart: tik om de gekozen post te plaatsen"></div>
+    <div class="chips" id="chips" role="group" aria-label="Kies de post die je op de kaart zet"></div>
+    <p class="small" id="afstand"></p>
+  </section>
+
+  <section aria-labelledby="h-posten">
+    <h2 id="h-posten">3. Verhaal en opdracht per post</h2>
+    <div id="posten"></div>
+    <div class="row" style="margin-top:0"><button class="btn gold" type="button" id="nieuwpost">+ Post toevoegen</button></div>
+  </section>
+
+  <section aria-labelledby="h-klaar">
+    <h2 id="h-klaar">4. Proberen en delen</h2>
+    <div class="card klaar">
+      <div id="nazicht"></div>
+      <div class="row">
+        <button class="btn" type="button" id="proef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>Probeer het spel</button>
+        <button class="btn alt" type="button" id="deel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Deel de link</button>
+        <button class="btn alt" type="button" id="down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download als bestand</button>
+      </div>
+      <p class="small" id="linkinfo"></p>
+      <div class="link" id="link" hidden></div>
+    </div>
+    <div class="card">
+      <h3>Je ontwerp</h3>
+      <p class="small" style="margin:6px 0 0">Je werk wordt vanzelf bewaard op dit toestel. Wil je later verder werken op een ander toestel, of een spel aanpassen dat je kreeg? Plak de link van het spel hieronder of kies het gedownloade bestand.</p>
+      <div class="row"><input type="text" id="openlink" placeholder="Plak hier de link van een spel" aria-label="Link van een spel"><button class="btn alt sm" type="button" id="openbtn">Open om aan te passen</button></div>
+      <div class="row"><label class="btn alt sm" for="openfile" style="cursor:pointer">Open een gedownload spel…</label><input type="file" id="openfile" accept=".html,text/html" hidden>
+      <button class="btn alt sm" type="button" id="leeg">Begin een nieuw spel</button></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-tips">
+    <h2 id="h-tips">Tips</h2>
+    <details class="help"><summary>Een goed spel maken</summary>
+      <ul><li>Vijf tot acht posten op 2 à 4 km wandelen is een fijne lengte voor 1,5 à 2,5 uur.</li>
+      <li>Laat de opdracht steunen op iets dat je <b>alleen ter plaatse</b> ziet: een jaartal op een gevel, het aantal ramen, de kleur van een deur. Zo moeten de spelers echt rondkijken.</li>
+      <li>Vraag liever iets om te tellen of te combineren dan een getal dat letterlijk in je verhaal staat.</li>
+      <li>Schrijf twee hints die steeds meer verklappen. De derde hint geeft het spel zelf: het antwoord.</li>
+      <li>Wandel de route eerst zelf, of laat iemand anders je spel proberen met de testmodus.</li></ul></details>
+    <details class="help"><summary>De soorten opdrachten</summary>
+      <ul><li><b>Vraag met antwoord</b>: de spelers typen een woord of zin. Hoofdletters, accenten en spaties tellen niet. Geef gerust een paar antwoorden die ook goed zijn.</li>
+      <li><b>Cijferslot</b> en <b>letterslot</b>: een hangslot met 1 tot 6 draaiwielen.</li>
+      <li><b>Meerkeuze</b>: de spelers tikken het juiste antwoord aan.</li>
+      <li><b>Geheimschrift</b>: je boodschap verschijnt versleuteld. De spelers krijgen een cijferschijf en moeten de sleutelletter vinden, bijvoorbeeld in je verhaal of een hint.</li>
+      <li><b>Morsecode</b>: de gsm piept een woord in morse, met een morsetabel bij de vondsten.</li>
+      <li><b>Spiegelschrift</b>: je tekst staat gespiegeld op het scherm.</li>
+      <li><b>Op volgorde leggen</b> en <b>koppels maken</b>: kaartjes schuiven of twee aan twee verbinden.</li>
+      <li><b>Kleurcode kraken</b>: na elke poging zien de spelers hoeveel kleuren juist staan. Geef in de opdracht een paar aanwijzingen.</li>
+      <li><b>Kompasrichting</b>: de spelers richten hun gsm de juiste kant op, of kiezen op een windroos.</li>
+      <li><b>Foto-opdracht</b>: de spelers nemen een foto, die op het eindscherm verschijnt.</li>
+      <li><b>Kijkopdracht</b>: elk antwoord is goed, bijvoorbeeld "Wat zien jullie boven de deur?". Telt niet mee voor de punten.</li>
+      <li>Met <b>Moeilijker voor Expert</b> geef je een tweede versie van de opdracht. Dan kiezen de spelers bij de start tussen Gezin en Expert.</li></ul></details>
+    <details class="help"><summary>Link of bestand?</summary>
+      <p>De <b>link</b> is het makkelijkst: stuur hem via WhatsApp of mail, en iedereen speelt meteen in de browser. Het hele spel zit in de link zelf, er staat niets op een server. Daarom gaan eigen foto's niet mee in de link: die vervangt het spel door een tekening.</p>
+      <p>Het <b>bestand</b> bevat alles, ook je foto's. Je kan het doorsturen of op je eigen website zetten. Open het in een browser om te spelen.</p></details>
+    <details class="help"><summary>Privacy</summary>
+      <p>De maker stuurt niets door. Alleen de kaart en de zoekfunctie halen kaartgegevens op bij OpenStreetMap. Wie je link krijgt, kan je spel spelen en ook aanpassen.</p></details>
+  </section>
+</main>
+<footer>City Escape · Kaart © OpenStreetMap-bijdragers · Barlow-lettertype onder SIL Open Font License</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="maker/lz-string.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const OPSLAG='cityescape-maker-ontwerp';
+const SPELER='spellen/eigen.html';
+
+// Dag of avond, volgens de zon in Vlaanderen (zoals op de startpagina). #dag of #avond forceert het.
+const dag=(()=>{const h=location.hash.replace('#','');if(h==='dag'||h==='avond')return h==='dag';
+ const lat=51,lon=4.4,now=new Date(),r=Math.PI/180,doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+ const decl=23.44*r*Math.sin(2*Math.PI*(284+doy)/365),cosH=(Math.sin(-0.833*r)-Math.sin(lat*r)*Math.sin(decl))/(Math.cos(lat*r)*Math.cos(decl));
+ const H=Math.acos(Math.max(-1,Math.min(1,cosH)))/r,B=2*Math.PI*(doy-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+ const noon=720-4*lon-eot,rise=noon-4*H,set=noon+4*H,m=now.getUTCHours()*60+now.getUTCMinutes();return m>rise&&m<set})();
+document.documentElement.classList.toggle('dag',dag);
+document.querySelector('meta[name=theme-color]').content=dag?'#f3ede2':'#0e2026';
+$('#kop').src='img/kop-'+(dag?'dag':'avond')+'.jpg';
+
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)};
+
+const TYPES=[['vraag','Vraag met antwoord'],['cijfers','Cijferslot'],['letters','Letterslot'],['keuze','Meerkeuze'],['geheim','Geheimschrift (met cijferschijf)'],['morse','Morsecode'],['spiegel','Spiegelschrift'],['volgorde','Op volgorde leggen'],['koppels','Koppels maken'],['kleur','Kleurcode kraken'],['kompas','Kompasrichting'],['kijk','Kijkopdracht (elk antwoord goed)'],['foto','Foto-opdracht']];
+const KLEUR=[['R','rood','#d7263d'],['G','groen','#2e9e4f'],['B','blauw','#2a62c9'],['Y','geel','#f2c230'],['P','paars','#8e44ad'],['O','oranje','#f07f1a']];
+const ROOS=[[0,'Noord'],[45,'Noordoost'],[90,'Oost'],[135,'Zuidoost'],[180,'Zuid'],[225,'Zuidwest'],[270,'West'],[315,'Noordwest']];
+const TEKENING=[['stad','Straat met huizen'],['plein','Plein met stadhuis'],['kerk','Kerk'],['park','Park'],['water','Water met brug'],['bos','Bos'],['dorp','Dorp'],['kasteel','Kasteel'],['molen','Molen'],['haven','Haven']];
+const nieuwePost=()=>({n:'',la:null,lo:null,r:'',te:'',st:'',sc:'stad',ty:'vraag',q:'',a:'',al:'',msg:'',key:'D',lst:'',op:['','',''],h:['',''],rw:'',x:{q:'',a:'',al:'',msg:'',op:[],h:['','']}});
+const leeg=()=>({v:1,t:'',w:'',s:'',i:'',o:'',dt:'',rad:'50',img:'',p:[nieuwePost(),nieuwePost(),nieuwePost()]});
+const heel=d=>{const D=Object.assign(leeg(),d||{});D.p=(Array.isArray(D.p)&&D.p.length?D.p:leeg().p).map(p=>{const q=Object.assign(nieuwePost(),p);q.x=Object.assign(nieuwePost().x,p.x||{});q.h=[0,1].map(i=>(q.h||[])[i]||'');q.x.h=[0,1].map(i=>(q.x.h||[])[i]||'');if(!Array.isArray(q.op))q.op=['','',''];return q});return D};
+
+let D=heel(null);
+try{const s=localStorage.getItem(OPSLAG);if(s)D=heel(JSON.parse(s))}catch(e){}
+let act=0;
+
+// spel uit een link (#spel=…) openen om aan te passen
+const uitLink=txt=>{const m=String(txt).match(/[#&]spel=([^&\s]+)/);if(!m)return null;try{return JSON.parse(LZString.decompressFromEncodedURIComponent(m[1]))}catch(e){return null}};
+const uitHtml=txt=>{const m=String(txt).match(/<script type="application\/json" id="eigen-data">([\s\S]*?)<\/script>/);if(!m)return null;try{return JSON.parse(m[1].replace(/<\\\//g,'</'))}catch(e){return null}};
+{const d=uitLink(location.hash);if(d){D=heel(d);history.replaceState(null,'',location.pathname);setTimeout(()=>toast('Spel geopend om aan te passen'),300)}}
+
+let saveT;const bewaar=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(OPSLAG,JSON.stringify(D))}catch(e){try{localStorage.setItem(OPSLAG,JSON.stringify(Object.assign({},D,{img:'',p:D.p.map(p=>Object.assign({},p,{img:''}))})));toast('Foto\'s te groot om te bewaren op dit toestel. Download je spel als bestand.')}catch(e2){}}nazicht()},300)};
+
+/* ---------- algemene velden ---------- */
+document.querySelectorAll('[data-g]').forEach(el=>{el.value=D[el.dataset.g]||el.value;el.addEventListener('input',()=>{D[el.dataset.g]=el.value;bewaar()})});
+
+/* ---------- foto's verkleinen ---------- */
+const verklein=(file,max)=>new Promise((ok,nok)=>{const r=new FileReader();r.onerror=nok;r.onload=()=>{const im=new Image();im.onerror=()=>nok(new Error('Geen beeld'));im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.74))};im.src=r.result};r.readAsDataURL(file)});
+const fotoHtml=(src,key)=>`${src?`<img src="${esc(src)}" alt="Gekozen foto"><button type="button" class="btn alt sm" data-fotoweg="${key}">Foto weg</button>`:''}<label class="btn alt sm" style="cursor:pointer">${src?'Andere foto':'Kies een foto'}<input type="file" accept="image/*" data-foto="${key}" hidden></label>`;
+const tekenStart=()=>{$('#startfoto').innerHTML=fotoHtml(D.img,'start')};
+
+/* ---------- posten ---------- */
+const V=(i,k,lbl,ph,max,area,extra='')=>`<label class="f" for="p${i}${k}">${lbl}</label>${area?`<textarea id="p${i}${k}" data-p="${i}" data-k="${k}" rows="${area}" maxlength="${max}" placeholder="${esc(ph)}">${esc(get(i,k))}</textarea>`:`<input type="text" id="p${i}${k}" data-p="${i}" data-k="${k}" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(get(i,k))}" ${extra}>`}`;
+const get=(i,k)=>k.split('.').reduce((o,x)=>o==null?'':o[x],D.p[i])??'';
+const zet=(i,k,v)=>{const ks=k.split('.');let o=D.p[i];for(let j=0;j<ks.length-1;j++)o=o[ks[j]];o[ks[ks.length-1]]=v};
+
+const antwoordHtml=(i,pre)=>{const p=D.p[i],ty=p.ty,o=pre?p.x:p,kp=pre?'x.':'';
+ if(ty==='keuze'){const op=(o.op&&o.op.length?o.op:pre?['','','']:o.op);if(pre&&!o.op.length)o.op=['','',''];
+  return `<label class="f">Antwoorden <span class="small">(duid het juiste aan)</span></label><div class="opts">${(o.op).map((v,j)=>`<div class="opt"><input type="radio" name="juist${i}${pre?'x':''}" value="${j}" data-p="${i}" data-k="${kp}a" ${String(o.a===''?0:o.a)===String(j)?'checked':''} aria-label="Antwoord ${j+1} is juist"><input type="text" data-p="${i}" data-k="${kp}op.${j}" maxlength="80" placeholder="Antwoord ${j+1}" value="${esc(v)}"></div>`).join('')}</div>
+  <div class="row" style="margin-top:6px">${o.op.length<5?`<button type="button" class="btn alt sm" data-opt="${i}" data-x="${pre?1:0}">+ antwoord</button>`:''}${o.op.length>2?`<button type="button" class="btn alt sm" data-optweg="${i}" data-x="${pre?1:0}">− antwoord</button>`:''}</div>`}
+ const tekstAnt=`<div class="two"><div>${V(i,kp+'a','Antwoord','bv. Rubens',80)}</div><div>${V(i,kp+'al','Ook goed <span class="small">(gescheiden door komma\'s)</span>','bv. Peter Paul Rubens, PP Rubens',200)}</div></div>`;
+ if(ty==='geheim')return V(i,kp+'msg','Geheime boodschap <span class="small">(de spelers zien ze versleuteld en ontcijferen ze met de cijferschijf)</span>','bv. ZOEK DE LEEUW BOVEN DE DEUR',300,2)+(pre?'':`<label class="f" for="p${i}key">Sleutelletter <span class="small">(binnen-A onder deze letter; vertel ze in het verhaal of een hint)</span></label><select id="p${i}key" data-p="${i}" data-k="key">${'BCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<option ${p.key===c?'selected':''}>${c}</option>`).join('')}</select>`)+tekstAnt;
+ if(ty==='spiegel')return V(i,kp+'msg','Tekst in spiegelschrift <span class="small">(de spelers zien ze gespiegeld)</span>','bv. Het antwoord is de naam van de brug',300,2)+tekstAnt;
+ if(ty==='morse')return V(i,kp+'a','Woord in morse <span class="small">(alleen letters; tot 6 letters wordt het een letterslot)</span>','bv. KLOK',20,0,'autocapitalize="characters"');
+ if(pre&&['volgorde','koppels','kleur','kompas','foto'].includes(ty))return '<p class="small" style="margin:8px 0 0">Bij deze puzzel blijft de oplossing voor Expert dezelfde. Je kan wel een moeilijkere opdracht en andere hints schrijven.</p>';
+ if(ty==='volgorde')return V(i,'lst','De kaartjes <span class="small">(één per regel, in de juiste volgorde, 2 tot 8; het spel schudt ze)</span>','1585: de val van Antwerpen\n1640: Rubens sterft\n1830: België wordt onafhankelijk',800,4);
+ if(ty==='koppels')return V(i,'lst','De koppels <span class="small">(één per regel: links = rechts, 2 tot 8)</span>','Rubens = schilder\nVondel = dichter\nPlantin = drukker',800,4);
+ if(ty==='kleur'){const c=String(p.a||'');return `<label class="f">De kleurcode <span class="small">(3 tot 5 kleuren; na elke poging zien de spelers hoeveel er juist staan)</span></label><div class="row" style="margin-top:0">${[0,1,2,3,4].map(j=>`<select data-kleur="${i}" data-j="${j}" aria-label="Kleur ${j+1}" style="width:auto;flex:1 1 90px"><option value="">${j<3?'kies':'(geen)'}</option>${KLEUR.map(([k,n])=>`<option value="${k}" ${c[j]===k?'selected':''}>${n}</option>`).join('')}</select>`).join('')}</div>`}
+ if(ty==='kompas')return `<label class="f" for="p${i}a">Juiste richting</label><select id="p${i}a" data-p="${i}" data-k="a">${ROOS.map(([g,n])=>`<option value="${g}" ${String(p.a||0)===String(g)?'selected':''}>${n}</option>`).join('')}</select><p class="small" style="margin:6px 0 0">De spelers richten hun gsm (of kiezen op een windroos). Laat de richting volgen uit het verhaal, bv. "kijk naar waar de zon opkomt".</p>`;
+ if(ty==='foto')return '<p class="small" style="margin:8px 0 0">De spelers nemen een foto met hun gsm. Die blijft op hun gsm en komt op het eindscherm. Telt niet mee voor de punten.</p>';
+ if(ty==='cijfers')return V(i,kp+'a','Code <span class="small">(1 tot 6 cijfers)</span>','bv. 1832',6,0,'inputmode="numeric" pattern="[0-9]*"');
+ if(ty==='letters')return V(i,kp+'a','Woord <span class="small">(1 tot 6 letters)</span>','bv. SLEUTEL is te lang, SLOT kan',6,0,'autocapitalize="characters"');
+ if(ty==='kijk')return V(i,kp+'a','Wat verwacht je? <span class="small">(optioneel, wordt getoond als laatste hint)</span>','bv. een leeuw met een zwaard',120);
+ return tekstAnt};
+
+const vraagLbl={vraag:'Vraag',keuze:'Vraag'};
+const VB={cijfers:'bv. Tel de ramen op de eerste verdieping en zet dat getal achter het bouwjaar op de gevel.',kijk:'bv. Wat staat er boven de deur?',geheim:'bv. Tante Mie liet een versleuteld briefje achter. De sleutel is de eerste letter van deze straat.',morse:'bv. De klok van de toren tikt een woord in morse.',spiegel:'bv. Op de achterkant van de kaart staat iets in spiegelschrift.',volgorde:'bv. Leg de gebeurtenissen op deze plek in de juiste volgorde.',koppels:'bv. Welk beeld hoort bij welk beroep?',kleur:'bv. De luiken hebben vier kleuren. De eerste is de kleur van de voordeur.',kompas:'bv. In welke richting kijkt het standbeeld?',foto:'bv. Neem een groepsfoto en doe het standbeeld na.'};
+const postHtml=(p,i)=>{const fin=i===D.p.length-1,nm=fin?'Finale':String(i+1),hasx=!!(p.x&&(p.x.q||p.x.a||p.x.msg||(p.x.op||[]).some(Boolean)));
+ return `<article class="card post${fin?' fin':''}" id="post${i}" aria-label="${fin?'Finale':'Post '+(i+1)}">
+ <div class="kop"><span class="num">${nm}</span><input type="text" id="p${i}n" data-p="${i}" data-k="n" maxlength="60" placeholder="${fin?'Naam van de finaleplek':'Naam van de plek, bv. De oude brug'}" value="${esc(p.n)}" aria-label="Naam van ${fin?'de finale':'post '+(i+1)}">
+ <span class="tools"><button type="button" data-mv="${i}" data-d="-1" aria-label="Naar boven" ${i?'':'disabled'}>↑</button><button type="button" data-mv="${i}" data-d="1" aria-label="Naar beneden" ${fin?'disabled':''}>↓</button><button type="button" data-weg="${i}" aria-label="Verwijder deze post" ${D.p.length<=2?'disabled':''}>✕</button></span></div>
+ <div class="plek">${p.la!=null?`<span class="ok">✓ Staat op de kaart</span>`:`<span class="nee">Nog niet op de kaart</span>`}<button type="button" class="btn alt sm" data-plaats="${i}">${p.la!=null?'Verplaats':'Zet op de kaart'}</button>${fin&&D.p[0].la!=null?`<button type="button" class="btn alt sm" data-bijstart="${i}">Bij de start (lus)</button>`:''}</div>
+ ${V(i,'r','Hoe vinden de spelers de plek? <span class="small">(optioneel)</span>','bv. Het grote witte gebouw naast de kerk',200)}
+ ${V(i,'st','Verhaal <span class="small">(wat gebeurde hier, wat ontdekken de spelers?)</span>','Vertel over de plek en zet de spelers op het spoor van de opdracht.',2000,4)}
+ <div class="two"><div><label class="f" for="p${i}sc">Tekening</label><select id="p${i}sc" data-p="${i}" data-k="sc">${TEKENING.map(([k,l])=>`<option value="${k}" ${p.sc===k?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div><label class="f">Of een eigen foto</label><div class="foto">${fotoHtml(p.img,i)}</div></div></div>
+ <div class="opdr"><label class="f" for="p${i}ty">Soort opdracht</label><select id="p${i}ty" data-p="${i}" data-k="ty" data-herteken>${TYPES.map(([k,l])=>`<option value="${k}" ${p.ty===k?'selected':''}>${l}</option>`).join('')}</select>
+ ${V(i,'q',vraagLbl[p.ty]||'Opdracht',VB[p.ty]||'bv. Welke schilder staat hier op een sokkel?',600,2)}
+ ${antwoordHtml(i,false)}
+ <div class="two"><div>${V(i,'h.0','Hint 1','Een duwtje in de goede richting',200)}</div><div>${V(i,'h.1','Hint 2','Verklapt al bijna alles',200)}</div></div>
+ <details class="x" ${hasx?'open':''}><summary>Moeilijker voor Expert (optioneel)</summary>
+  <p class="small" style="margin:0">Laat leeg wat hetzelfde blijft. Vul je dit bij minstens één post in, dan kiezen de spelers bij de start tussen Gezin en Expert.</p>
+  ${V(i,'x.q',(vraagLbl[p.ty]||'Opdracht')+' voor Expert','Dezelfde plek, een moeilijkere vraag',600,2)}
+  ${antwoordHtml(i,true)}
+  <div class="two"><div>${V(i,'x.h.0','Hint 1 voor Expert','',200)}</div><div>${V(i,'x.h.1','Hint 2 voor Expert','',200)}</div></div>
+ </details></div>
+ ${V(i,'rw','Na het oplossen <span class="small">(optioneel: wat vinden ze, waar moeten ze nu heen?)</span>',fin?'Het slot springt open…':'In het slot zat een briefje: "Zoek de molen!"',1000,2)}
+ </article>`};
+const tekenPosten=()=>{$('#posten').innerHTML=D.p.map(postHtml).join('');tekenChips();tekenSpelden();nazicht()};
+
+document.addEventListener('input',e=>{const el=e.target.closest('[data-p][data-k]');if(!el)return;const i=+el.dataset.p,k=el.dataset.k;
+ let v=el.value;if(el.type==='radio')v=+v;zet(i,k,v);bewaar();
+ if(k==='n'){tekenChips();tekenSpelden()}
+ if(el.hasAttribute('data-herteken')){const p=D.p[i];if(p.ty==='keuze'&&(!p.op||p.op.length<2))p.op=['','',''];p.a=p.ty==='keuze'?0:p.ty==='kompas'?'0':'';p.x.a='';const y=scrollY;tekenPosten();scrollTo(0,y);$('#p'+i+'ty').focus()}});
+document.addEventListener('change',async e=>{const kl=e.target.closest('[data-kleur]');if(kl){const i=+kl.dataset.kleur;D.p[i].a=[...document.querySelectorAll(`[data-kleur="${i}"]`)].map(x=>x.value).join('');bewaar();return}const f=e.target.closest('[data-foto]');if(f){const file=f.files&&f.files[0];if(!file)return;
+  try{const src=await verklein(file,f.dataset.foto==='start'?1200:1000);if(f.dataset.foto==='start'){D.img=src;tekenStart()}else{D.p[+f.dataset.foto].img=src;tekenPosten()}bewaar()}catch(err){toast('Deze foto kan ik niet openen.')}return}
+ if(e.target.id==='openfile'){const file=e.target.files[0];if(!file)return;const txt=await file.text();const d=uitHtml(txt)||uitLink(txt);e.target.value='';if(!d){toast('In dit bestand zit geen spel uit de maker.');return}open(d)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-fotoweg]');if(!b)return;const d=b.dataset;
+ if(d.fotoweg!=null){if(d.fotoweg==='start'){D.img='';tekenStart()}else{D.p[+d.fotoweg].img='';tekenPosten()}bewaar()}
+ else if(d.mv!=null){const i=+d.mv,j=i+(+d.d);if(j<0||j>=D.p.length)return;[D.p[i],D.p[j]]=[D.p[j],D.p[i]];act=j;tekenPosten();bewaar();$('#post'+j).scrollIntoView({block:'nearest'})}
+ else if(d.weg!=null){const i=+d.weg;if(D.p.length<=2)return;if(!confirm('Deze post verwijderen?'))return;D.p.splice(i,1);act=Math.min(act,D.p.length-1);tekenPosten();bewaar()}
+ else if(d.plaats!=null){act=+d.plaats;tekenChips();tekenSpelden();$('#h-kaart').scrollIntoView({behavior:'smooth'});const p=D.p[act];if(p.la!=null)kaart&&kaart.panTo([p.la,p.lo]);toast('Tik op de kaart waar '+(act===D.p.length-1?'de finale':'post '+(act+1))+' moet komen')}
+ else if(d.bijstart!=null){const i=+d.bijstart;D.p[i].la=D.p[0].la;D.p[i].lo=D.p[0].lo;tekenPosten();bewaar()}
+ else if(d.opt!=null){const o=d.x==='1'?D.p[+d.opt].x:D.p[+d.opt];o.op.push('');tekenPosten();bewaar()}
+ else if(d.optweg!=null){const o=d.x==='1'?D.p[+d.optweg].x:D.p[+d.optweg];o.op.pop();if(+o.a>=o.op.length)o.a=0;tekenPosten();bewaar()}
+ else if(d.chip!=null){act=+d.chip;tekenChips();tekenSpelden()}});
+$('#nieuwpost').onclick=()=>{D.p.splice(D.p.length-1,0,nieuwePost());act=D.p.length-2;tekenPosten();bewaar();$('#post'+act).scrollIntoView({behavior:'smooth'});toast('Nieuwe post '+(act+1)+' toegevoegd vóór de finale')};
+
+/* ---------- kaart ---------- */
+let kaart=null,laag=null;
+const naam=i=>i===D.p.length-1?'Finale':'Post '+(i+1);
+const tekenChips=()=>{$('#chips').innerHTML=D.p.map((p,i)=>`<button type="button" data-chip="${i}" aria-pressed="${i===act}" class="${p.la==null?'leeg':''}">${naam(i)}${p.n?': '+esc(p.n.length>18?p.n.slice(0,17)+'…':p.n):''}</button>`).join('')};
+const afst=(a,b)=>{const r=Math.PI/180,x=(b.lo-a.lo)*r*Math.cos((a.la+b.la)/2*r),y=(b.la-a.la)*r;return Math.sqrt(x*x+y*y)*6371e3};
+const tekenSpelden=()=>{if(!kaart)return;laag.clearLayers();const pts=[];
+ D.p.forEach((p,i)=>{if(p.la==null)return;pts.push([p.la,p.lo]);const fin=i===D.p.length-1;
+  const m=L.marker([p.la,p.lo],{draggable:true,zIndexOffset:i===act?1000:0,title:naam(i)+(p.n?': '+p.n:''),icon:L.divIcon({className:'',html:`<div class="pin${i===act?' akt':''}${fin?' fin':''}"><b>${fin?'★':i+1}</b></div>`,iconSize:[30,30],iconAnchor:[15,30]})});
+  m.on('dragend',()=>{const ll=m.getLatLng();p.la=+ll.lat.toFixed(6);p.lo=+ll.lng.toFixed(6);bewaar();tekenSpelden()});
+  m.on('click',()=>{act=i;tekenChips();tekenSpelden()});laag.addLayer(m)});
+ if(pts.length>1)laag.addLayer(L.polyline(pts,{color:'#c8102e',weight:3,dashArray:'6 6',opacity:.8}));
+ let m=0;for(let i=1;i<D.p.length;i++)if(D.p[i].la!=null&&D.p[i-1].la!=null)m+=afst(D.p[i-1],D.p[i]);
+ $('#afstand').textContent=m?`In vogelvlucht ± ${(m/1000).toFixed(1).replace('.',',')} km. Te voet wordt het meestal een derde meer.`:''};
+const maakKaart=()=>{if(!window.L){$('#kaart').innerHTML='<p style="padding:16px">De kaart kan niet laden. Controleer je internet en herlaad de pagina.</p>';return}
+ kaart=L.map('kaart',{zoomControl:true}).setView([51.03,4.4],9);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap-bijdragers'}).addTo(kaart);
+ laag=L.layerGroup().addTo(kaart);
+ kaart.on('click',e=>{const p=D.p[act];const nieuw=p.la==null;p.la=+e.latlng.lat.toFixed(6);p.lo=+e.latlng.lng.toFixed(6);bewaar();
+  if(nieuw){const v=D.p.findIndex((q,j)=>q.la==null&&j>act);const w=v>=0?v:D.p.findIndex(q=>q.la==null);if(w>=0){toast(naam(act)+' staat op de kaart. Nu '+naam(w).toLowerCase()+'.');act=w}else toast(naam(act)+' staat op de kaart.')}
+  tekenPosten()});
+ const pts=D.p.filter(p=>p.la!=null).map(p=>[p.la,p.lo]);if(pts.length===1)kaart.setView(pts[0],16);else if(pts.length)kaart.fitBounds(pts,{padding:[40,40],maxZoom:17});
+ tekenSpelden()};
+$('#zoek').addEventListener('submit',async e=>{e.preventDefault();const q=$('#zoekq').value.trim();if(!q||!kaart)return;
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=be,nl&accept-language=nl&q='+encodeURIComponent(q));const j=await r.json();
+  if(!j.length){toast('Niets gevonden. Probeer een straat met gemeente.');return}kaart.setView([+j[0].lat,+j[0].lon],17)}catch(err){toast('Zoeken lukt nu niet. Schuif en zoom zelf op de kaart.')}});
+$('#hier').onclick=()=>{if(!navigator.geolocation||!kaart){toast('Je locatie is niet beschikbaar.');return}
+ navigator.geolocation.getCurrentPosition(p=>{kaart.setView([p.coords.latitude,p.coords.longitude],17);L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:8,color:'#fff',weight:2,fillColor:'#2a7fd4',fillOpacity:1}).addTo(kaart)},()=>toast('Je locatie is niet beschikbaar. Zoek een adres.'),{enableHighAccuracy:true,timeout:10000})};
+
+/* ---------- nakijken, proberen, delen, downloaden ---------- */
+const fouten=()=>{const f=[];if(!D.t.trim())f.push('Geef je spel een titel.');
+ D.p.forEach((p,i)=>{const w=naam(i)+(p.n?' ('+p.n+')':'');
+  if(p.la==null)f.push(w+': zet de plek op de kaart.');
+  if(!String(p.q).trim()&&!['geheim','spiegel','morse'].includes(p.ty))f.push(w+': schrijf de opdracht.');
+  if(['vraag','geheim','spiegel'].includes(p.ty)&&!String(p.a).trim())f.push(w+': vul het antwoord in.');
+  if(['geheim','spiegel'].includes(p.ty)&&!String(p.msg||'').trim())f.push(w+': schrijf de tekst die versleuteld of gespiegeld wordt.');
+  if(p.ty==='morse'&&!/^[A-Za-z]{1,12}$/.test(String(p.a).trim()))f.push(w+': het morsewoord moet 1 tot 12 letters zijn, zonder spaties of accenten.');
+  const rij=String(p.lst||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(p.ty==='volgorde'&&(rij.length<2||rij.length>8))f.push(w+': geef 2 tot 8 kaartjes, één per regel.');
+  if(p.ty==='koppels'&&(rij.filter(x=>/.\s*=\s*./.test(x)).length<2||rij.length>8||rij.some(x=>!/.\s*=\s*./.test(x))))f.push(w+': geef 2 tot 8 koppels, één per regel, met een = ertussen.');
+  if(p.ty==='kleur'&&String(p.a||'').length<3)f.push(w+': kies minstens 3 kleuren voor de code.');
+  if(p.ty==='cijfers'&&!/^\d{1,6}$/.test(String(p.a).trim()))f.push(w+': de code moet 1 tot 6 cijfers zijn.');
+  if(p.ty==='letters'&&!/^[A-Za-z]{1,6}$/.test(String(p.a).trim()))f.push(w+': het woord moet 1 tot 6 letters zijn, zonder spaties of accenten.');
+  if(p.ty==='keuze'&&(p.op||[]).filter(s=>String(s).trim()).length<2)f.push(w+': geef minstens twee antwoorden.');
+  if(p.ty==='keuze'&&!String((p.op||[])[+p.a||0]||'').trim())f.push(w+': het aangeduide juiste antwoord is leeg.');
+  const x=p.x||{};if(String(x.a).trim()){if(p.ty==='cijfers'&&!/^\d{1,6}$/.test(String(x.a).trim()))f.push(w+': de Expert-code moet 1 tot 6 cijfers zijn.');if(p.ty==='letters'&&!/^[A-Za-z]{1,6}$/.test(String(x.a).trim()))f.push(w+': het Expert-woord moet 1 tot 6 letters zijn.')}});
+ return f};
+/* compact: lege velden en de Expert-versie weglaten als die leeg is; keuze-opties zonder tekst eruit */
+const compact=(metFoto)=>{const o={v:1};['t','w','s','i','o','dt'].forEach(k=>{if(String(D[k]||'').trim())o[k]=String(D[k]).trim()});if(D.rad&&D.rad!=='50')o.rad=+D.rad;if(metFoto&&D.img)o.img=D.img;
+ o.p=D.p.map(p=>{const q={};['n','r','te','st','q','al','rw'].forEach(k=>{if(String(p[k]||'').trim())q[k]=String(p[k]).trim()});q.la=p.la;q.lo=p.lo;q.sc=p.sc;q.ty=p.ty;
+  if(['geheim','spiegel'].includes(p.ty)&&String(p.msg||'').trim())q.msg=String(p.msg).trim();if(p.ty==='geheim')q.key=p.key||'D';if(['volgorde','koppels'].includes(p.ty))q.lst=String(p.lst||'').trim();
+  if(p.ty==='keuze'){const keep=(p.op||[]).map((s,j)=>[String(s).trim(),j]).filter(x=>x[0]);q.op=keep.map(x=>x[0]);q.a=Math.max(0,keep.findIndex(x=>x[1]===(+p.a||0)))}else if(String(p.a).trim())q.a=String(p.a).trim();
+  const h=(p.h||[]).map(s=>String(s).trim()).filter(Boolean);if(h.length)q.h=h;if(metFoto&&p.img)q.img=p.img;
+  const x=p.x||{},xq={};if(String(x.q||'').trim())xq.q=String(x.q).trim();if(['geheim','spiegel'].includes(p.ty)&&String(x.msg||'').trim())xq.msg=String(x.msg).trim();
+  if(p.ty==='keuze'){const keep=(x.op||[]).map((s,j)=>[String(s).trim(),j]).filter(y=>y[0]);if(keep.length>=2){xq.op=keep.map(y=>y[0]);xq.a=Math.max(0,keep.findIndex(y=>y[1]===(+x.a||0)))}}
+  else if(!['volgorde','koppels','kleur','kompas','foto'].includes(p.ty)&&String(x.a||'').trim()){xq.a=String(x.a).trim();if(String(x.al||'').trim())xq.al=String(x.al).trim()}
+  const xh=(x.h||[]).map(s=>String(s).trim()).filter(Boolean);if(xh.length)xq.h=xh;if(Object.keys(xq).length)q.x=xq;
+  return q});return o};
+const spelLink=()=>new URL(SPELER,location.href).href+'#spel='+LZString.compressToEncodedURIComponent(JSON.stringify(compact(false)));
+const heeftFoto=()=>!!(D.img||D.p.some(p=>p.img));
+const nazicht=()=>{const f=fouten();
+ $('#nazicht').innerHTML=f.length?`<p style="margin:0"><b>Nog ${f.length} ${f.length===1?'ding':'dingen'} te doen voor je spel klaar is:</b></p><ul class="check">${f.slice(0,8).map(x=>`<li class="bad">${esc(x)}</li>`).join('')}${f.length>8?`<li>en nog ${f.length-8}…</li>`:''}</ul><p class="small" style="margin:8px 0 0">Proberen kan al wel.</p>`:`<p style="margin:0"><b>Je spel is klaar!</b> Probeer het eerst zelf in testmodus: dan openen de posten zonder GPS.</p>`;
+ const l=spelLink().length;$('#linkinfo').textContent=(heeftFoto()?'Je eigen foto\'s gaan niet mee in de link, wel in het bestand. ':'')+(l>8000?'Je link is erg lang ('+l+' tekens). Sommige apps knippen zo\'n link af: stuur dan liever het bestand.':'')};
+$('#proef').onclick=()=>{window.open(spelLink(),'_blank','noopener')};
+$('#deel').onclick=async()=>{const f=fouten();if(f.length&&!confirm('Je spel is nog niet af ('+f.length+' '+(f.length===1?'ding':'dingen')+' te doen). Toch delen?'))return;
+ const url=spelLink(),titel=(D.t||'Mijn city escape')+' · City Escape';$('#link').textContent=url;$('#link').hidden=false;
+ if(navigator.share){try{await navigator.share({title:titel,text:'Speel mijn city escape'+(D.w?' in '+D.w:'')+'!',url});return}catch(err){if(err&&err.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);toast('Link gekopieerd. Plak hem in WhatsApp of een mail.')}catch(err){toast('Kopieer de link hieronder.')}};
+const slug=s=>(String(s||'mijn-city-escape').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'mijn-city-escape').slice(0,50);
+$('#down').onclick=async()=>{const f=fouten();if(f.length&&!confirm('Je spel is nog niet af ('+f.length+' '+(f.length===1?'ding':'dingen')+' te doen). Toch downloaden?'))return;
+ const b=$('#down');b.disabled=true;
+ try{const r=await fetch(SPELER,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);let page=await r.text();
+  const data=compact(true),json=JSON.stringify(data).replace(/</g,'\\u003c');
+  page=page.replace('<!--EIGEN-DATA-->',()=>'<script type="application/json" id="eigen-data">'+json+'<\/script>');
+  page=page.replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(data.t||'Mijn city escape')+'</title>');
+  page=page.replace(/(<script type="application\/json" id="ce-meta">)[\s\S]*?(<\/script>)/,(m,a,z)=>a+JSON.stringify({format:'cityescape/1',id:'eigen-'+slug(data.t),title:data.t||'Mijn city escape',town:data.w||'',sender:data.s||'',info:'Zelfgemaakt spel',built:new Date().toISOString().slice(0,10),cover:data.img||'',coverAvond:''}).replace(/</g,'\\u003c')+z);
+  const blob=new Blob([page],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=slug(data.t)+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('Bestand gedownload: '+a.download)}catch(err){toast('Downloaden lukt nu niet. Controleer je internet.')}
+ b.disabled=false};
+
+const open=d=>{D=heel(d);act=0;document.querySelectorAll('[data-g]').forEach(el=>{el.value=D[el.dataset.g]||(el.tagName==='SELECT'?'50':'')});tekenStart();tekenPosten();bewaar();
+ const pts=D.p.filter(p=>p.la!=null).map(p=>[p.la,p.lo]);if(kaart&&pts.length)kaart.fitBounds(pts,{padding:[40,40],maxZoom:17});toast('Spel geopend om aan te passen')};
+$('#openbtn').onclick=()=>{const d=uitLink($('#openlink').value);if(!d){toast('In deze link zit geen spel. Kopieer de hele link.');return}$('#openlink').value='';open(d)};
+$('#leeg').onclick=()=>{if(!confirm('Een nieuw spel beginnen? Je huidige ontwerp op dit toestel gaat verloren. Deel of download het eerst als je het wil houden.'))return;
+ open(leeg());if(kaart)kaart.setView([51.03,4.4],9);window.scrollTo(0,0)};
+
+tekenStart();maakKaart();tekenPosten();
+}
+</script>
+</body>
+</html>
