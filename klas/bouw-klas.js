@@ -22,6 +22,8 @@ for (const slug of slugs) {
   fs.writeFileSync(p, h);
   console.log(slug, 'klassenmodus erin');
 }
+// certificaat op het eindscherm (print/certificaat.js) meteen mee
+require(path.join(root, 'print', 'bouw-print.js'))(slugs);
 
 (async () => {
   let chromium;

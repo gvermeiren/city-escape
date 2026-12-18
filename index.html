@@ -127,8 +127,9 @@ footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));text-align:center
   <section aria-labelledby="h-klas">
     <h2 id="h-klas">Met de klas</h2>
     <div class="appcard"><img src="img/kompas.svg" alt="">
-      <div><p>Leerkracht of leiding? Maak voor elke groep een eigen link met QR-code. Alle groepen spelen hetzelfde spel, maar in een andere volgorde of met een gespreide start, zodat niemand de anderen achternaloopt.</p>
-      <a class="btn" href="klas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Groepslinks maken</a></div>
+      <div><p>Leerkracht of leiding? Maak voor elke groep een eigen link met QR-code. Alle groepen spelen hetzelfde spel, maar in een andere volgorde of met een gespreide start, zodat niemand de anderen achternaloopt. Druk ook een poster met QR-code af, en certificaten voor wie het spel uitspeelt.</p>
+      <a class="btn" href="klas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Groepslinks maken</a>
+      <a class="btn alt" href="print.html" style="margin-top:8px">Poster en certificaten afdrukken</a></div>
     </div>
   </section>
 
@@ -213,7 +214,7 @@ const SPELLEN=[
   teaser:'Voor kinderen: zes Leuvense verhalen zijn uit het boek van Ludo Kroos gewandeld. Vang ze terug in jullie eigen volgorde, met bij elke plek een luisterverhaal. Maar wie is Ludo eigenlijk?'}
 ];
 
-const VERSIE='20261217x'; // ophogen bij elke update, zodat gsm's geen oude kaft of oud spel tonen
+const VERSIE='20261218a'; // ophogen bij elke update, zodat gsm's geen oude kaft of oud spel tonen
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 
