@@ -33,7 +33,7 @@
       zin: 'Voor speurzin, samenwerking en doorzetten.'}
   };
   var PREFIX = [['aalst-', 'oorlog1'], ['dendermonde-', 'oorlog1'], ['liezele-', 'oorlog1'], ['bornem-', 'oorlog1'], ['kortrijk-', 'oorlog1'],
-    ['gierle-', 'oorlog2'], ['eilandje-', 'antwerpen'], ['vangogh-', 'antwerpen'], ['zurenborg-', 'antwerpen'], ['verhaeren-', 'poezie'],
+    ['gierle-', 'oorlog2'], ['eilandje-', 'antwerpen'], ['vangogh-', 'antwerpen'], ['zurenborg-', 'antwerpen'], ['antwerpen-', 'antwerpen'], ['verhaeren-', 'poezie'],
     ['ruisbroek-', 'kleinbrabant'], ['wintam-', 'kleinbrabant'], ['wielen-', 'kleinbrabant'], ['weert-', 'kleinbrabant'],
     ['lier-', 'lier'], ['mechelen-', 'mechelen'], ['leuven-verhalenboek', 'kids'], ['leuven-', 'leuven'], ['meerdaal-', 'natuur']];
   function thema(id) {
