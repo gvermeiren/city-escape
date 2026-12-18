@@ -475,39 +475,80 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
     return d;
   }
 
+  // De City Escape-app (1.8+) geeft afdrukken, bewaren in Foto's en delen via window.CEApp.
+  function ceApp() { return window.CEApp && typeof window.CEApp.printPage === 'function' ? window.CEApp : null; }
+  function bestandsnaam(d) { return 'certificaat-' + (d.titel || 'city-escape').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function base64(blob, cb) { var f = new FileReader(); f.onload = function () { cb(String(f.result).split(',')[1] || ''); }; f.onerror = function () { cb(''); }; f.readAsDataURL(blob); }
+
   function open() {
     css();
-    var d = gegevens(), ov = document.createElement('div'), app = /;\s*wv\)/.test(navigator.userAgent) || !!window.App;
+    var d = gegevens(), ov = document.createElement('div'), CE = ceApp(), oudeApp = !CE && (/;\s*wv\)/.test(navigator.userAgent) || !!window.CEApp);
+    var kanDelen = !!CE || (!!navigator.canShare && !!window.File && (function () { try { return navigator.canShare({files: [new File([''], 'x.png', {type: 'image/png'})]}); } catch (e) { return false; } })());
+    var knoppen = (oudeApp ? '' : '<button type="button" class="cert-hoofd" data-c="print">' + (CE ? 'Afdrukken of PDF' : 'Afdrukken of bewaren als PDF') + '</button>')
+      + (oudeApp ? '' : '<button type="button" data-c="png">' + (CE ? 'Bewaar in Foto\'s' : 'Bewaar als afbeelding') + '</button>')
+      + (kanDelen ? '<button type="button" data-c="deel">Delen</button>' : '')
+      + '<button type="button" data-c="dicht">Sluiten</button>';
+    var tip = CE ? 'Afdrukken opent het printmenu van je gsm. Kies daar een printer, of <b>Opslaan als PDF</b>.'
+      : oudeApp ? 'Afdrukken en bewaren kan vanaf versie 1.8 van de app (download ze op de website). Tot dan: maak een schermafbeelding, of open het spel in de browser.'
+      : 'Kies bij het afdrukken voor <b>Opslaan als PDF</b> als je het wil bewaren of doorsturen. Zet het papier liggend.';
     ov.className = 'cert-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Certificaat');
     ov.innerHTML = '<div class="cert-in"><div class="cert-ui"><h2>Jullie certificaat</h2></div>'
       + '<label class="cert-ui">Naam op het certificaat<input type="text" maxlength="60" autocomplete="off" placeholder="Jouw naam of de naam van jullie team"></label>'
       + '<div class="cert-blad"></div>'
-      + '<div class="cert-rij cert-ui"><button type="button" class="cert-hoofd" data-c="print">Afdrukken of bewaren als PDF</button><button type="button" data-c="png">Bewaar als afbeelding</button><button type="button" data-c="dicht">Sluiten</button></div>'
-      + '<p class="cert-tip cert-ui">' + (app ? 'In de app kan je niet afdrukken. Maak een schermafbeelding, of open het spel in de browser van je gsm of computer om het certificaat af te drukken.' : 'Kies bij het afdrukken voor <b>Opslaan als PDF</b> als je het wil bewaren of doorsturen. Zet het papier liggend.') + '</p></div>';
+      + '<div class="cert-rij cert-ui">' + knoppen + '</div>'
+      + '<p class="cert-tip cert-ui" role="status" aria-live="polite">' + tip + '</p></div>';
     document.body.appendChild(ov);
-    var inp = ov.querySelector('input'), blad = ov.querySelector('.cert-blad');
+    var inp = ov.querySelector('input'), blad = ov.querySelector('.cert-blad'), tipEl = ov.querySelector('.cert-tip');
     var opgeslagen = ''; try { opgeslagen = localStorage.getItem('cityescape-cert-naam-' + d.id) || ''; } catch (e) {}
     inp.value = opgeslagen || d.naam;
     var teken = function () { d.naam = inp.value.trim(); blad.innerHTML = svg(d); try { localStorage.setItem('cityescape-cert-naam-' + d.id, d.naam); } catch (e) {} };
     teken(); inp.addEventListener('input', teken);
     var vorige = document.activeElement;
-    var sluit = function () { ov.remove(); document.removeEventListener('keydown', esc); if (vorige && vorige.focus) vorige.focus(); };
+    var sluit = function () {
+      ov.remove(); document.removeEventListener('keydown', esc);
+      document.documentElement.classList.remove('cert-druk'); var st = document.getElementById('cert-pagina'); if (st) st.textContent = '';
+      if (vorige && vorige.focus) vorige.focus();
+    };
     var esc = function (e) { if (e.key === 'Escape') sluit(); };
     document.addEventListener('keydown', esc);
+    // maakt de PNG en geeft blob (en base64 als de app ze nodig heeft)
+    var maak = function (b, label, cb) {
+      b.disabled = true; b.textContent = 'Even geduld…';
+      png(svg(d), function (blob) {
+        b.disabled = false; b.textContent = label;
+        if (!blob) { tipEl.textContent = 'Dat lukt niet op dit toestel. Maak een schermafbeelding van het certificaat.'; return; }
+        cb(blob);
+      });
+    };
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-c]'); if (!b) return;
-      if (b.dataset.c === 'dicht') sluit();
-      if (b.dataset.c === 'print') drukAf(ov);
-      if (b.dataset.c === 'png') {
-        b.disabled = true; b.textContent = 'Even geduld…';
-        png(svg(d), function (blob) {
-          b.disabled = false; b.textContent = 'Bewaar als afbeelding';
-          if (!blob) { alert('Dat lukt niet op dit toestel. Maak een schermafbeelding van het certificaat.'); return; }
-          var a = document.createElement('a'), naam = (d.titel || 'city-escape').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-          a.href = URL.createObjectURL(blob); a.download = 'certificaat-' + naam + '.png'; document.body.appendChild(a); a.click();
-          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-        });
+      var c = b.dataset.c, label = b.textContent;
+      if (c === 'dicht') sluit();
+      if (c === 'print') {
+        if (CE) {
+          // print-CSS klaarzetten en laten staan tot het venster dicht gaat: het printmenu leest de pagina later in
+          var st = document.getElementById('cert-pagina');
+          if (!st) { st = document.createElement('style'); st.id = 'cert-pagina'; document.head.appendChild(st); }
+          st.textContent = '@page{size:A4 landscape;margin:0}';
+          document.documentElement.classList.add('cert-druk'); ov.classList.add('cert-doel');
+          CE.printPage('Certificaat ' + (d.titel || ''), true);
+        } else drukAf(ov);
       }
+      if (c === 'png') maak(b, label, function (blob) {
+        if (CE) base64(blob, function (b64) {
+          var r = CE.savePng(b64, bestandsnaam(d));
+          tipEl.textContent = r === 'ok' ? 'Bewaard in Foto\'s, in het album City Escape.' : r === 'delen' ? 'Kies in het deelmenu waar je het certificaat wil bewaren.' : 'Bewaren lukt niet. Maak een schermafbeelding van het certificaat.';
+        });
+        else {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = bestandsnaam(d) + '.png'; document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        }
+      });
+      if (c === 'deel') maak(b, label, function (blob) {
+        if (CE) base64(blob, function (b64) { if (!CE.sharePng(b64, bestandsnaam(d))) tipEl.textContent = 'Delen lukt niet. Maak een schermafbeelding van het certificaat.'; });
+        else navigator.share({files: [new File([blob], bestandsnaam(d) + '.png', {type: 'image/png'})], title: 'Certificaat ' + (d.titel || '')}).catch(function () {});
+      });
     });
     inp.focus();
   }
