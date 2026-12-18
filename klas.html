@@ -87,7 +87,7 @@ footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
       <li>Kies hieronder het spel en het aantal groepen.</li>
       <li>Laat elke groep de QR-code scannen, of stuur de link door (bv. via Smartschool of mail). Eén gsm per groep is genoeg.</li>
       <li>Bij de start kiest elke groep een niveau: <b>Gezin</b> (vanaf ± 10 jaar) of <b>Expert</b>. De teamnaam staat al ingevuld.</li>
-      <li>Op het eindscherm staan de punten, de tijd en het aantal hints. Laat de groepen dat scherm tonen.</li>
+      <li>Op het eindscherm staan de punten, de tijd en het aantal hints. Laat de groepen dat scherm tonen. Met <b>Mijn certificaat</b> maken ze er een certificaat van, of je drukt hieronder lege certificaten af, één per groep.</li>
     </ol>
   </section>
 
@@ -122,7 +122,9 @@ footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
     <div class="rij geenprint">
       <button type="button" class="btn" id="printkaart">Print QR-kaartjes</button>
       <button type="button" class="btn alt" id="printalles">Print overzicht</button>
+      <button type="button" class="btn alt" id="printcert">Print certificaten</button>
       <button type="button" class="btn alt" id="kopieer">Kopieer alle links</button>
+      <a class="btn alt" id="naarprint" href="print.html">Poster maken</a>
     </div>
     <div class="groepen" id="groepen"></div>
   </section>
@@ -148,6 +150,7 @@ footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="klas/qrcode.js"></script>
 <script src="klas/klas.js"></script>
+<script src="print/certificaat.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -226,6 +229,7 @@ function toon() {
   $('#printtitel').textContent = eigen ? 'Eigen spel · ' + G + ' groepen' : (info.title || A.title) + (info.town ? ' · ' + info.town : '') + ' · ' + G + ' groepen';
   $('#uitvoer').hidden = false;
   toon.links = Array.from({length: G}, (_, i) => `Groep ${i + 1}: ${link(i + 1)}`).join('\n');
+  $('#naarprint').href = eigen ? 'print.html' : 'print.html?spel=' + encodeURIComponent(slug);
   const q = new URLSearchParams(); if (slug) q.set('spel', slug); q.set('groepen', G);
   if (!eigen) history.replaceState(null, '', '?' + q);
 }
@@ -242,6 +246,20 @@ $('#kopieer').addEventListener('click', () => kopieer(toon.links || ''));
 $('#printkaart').addEventListener('click', () => { document.body.classList.add('alleenkaart'); print(); });
 $('#printalles').addEventListener('click', () => { document.body.classList.remove('alleenkaart'); print(); });
 addEventListener('afterprint', () => document.body.classList.remove('alleenkaart'));
+// één leeg certificaat per groep, in de stijl van het spel (print/certificaat.js)
+$('#printcert').addEventListener('click', () => {
+  const slug = $('#spel').value, info = INFO[slug] || {}, A = DATA[slug] || {}, G = $('#groepen').children.length;
+  if (!G) return;
+  CERT.css();
+  let stapel = document.querySelector('.cert-stapel');
+  if (!stapel) { stapel = document.createElement('div'); stapel.className = 'cert-stapel'; stapel.style.display = 'none'; document.body.appendChild(stapel); }
+  const beeld = info.slug ? 'img/kaft/' + info.slug + '-dag.jpg?v=' + VERSIE : '';
+  stapel.innerHTML = '<div class="cert-in">' + Array.from({length: G}, (_, i) => '<div class="cert-blad">' + CERT.svg({id: info.id || A.id || 'eigen', titel: info.title || A.title || 'Eigen City Escape', plaats: info.town || '', beeld, naam: 'Groep ' + (i + 1), leeg: true}) + '</div>').join('') + '</div>';
+  const klaar = () => { stapel.style.display = 'none'; removeEventListener('afterprint', klaar); };
+  addEventListener('afterprint', klaar);
+  if (!beeld) return CERT.drukAf(stapel);
+  const im = new Image(); im.onload = im.onerror = () => CERT.drukAf(stapel); im.src = beeld;
+});
 laad();
 </script>
 </body>

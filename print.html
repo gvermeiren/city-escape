@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Printpakket · poster en certificaten voor een City Escape</title>
+<meta name="description" content="Druk een poster met QR-code af om een City Escape aan te kondigen, en certificaten voor wie het spel uitspeelt. Voor scholen en jeugdbewegingen.">
+<meta name="theme-color" content="#0e2026">
+<link rel="icon" href="img/kompas.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0e2026;--deep:#0a1a1f;--card:#15363d;--line:#2b5560;--ink:#f3ede4;--mut:#b6c8c8;--red:#e0283f;--brass:#d9a441;--glow:#ffd36b;--shade:rgba(0,0,0,.35)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{padding:22px 0 8px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;gap:14px;align-items:center}
+header img{width:52px;height:52px}
+header h1{font-size:38px}
+header p{margin:0;color:var(--mut);font-weight:700}
+header a.terug{margin-left:auto;font-weight:700;color:var(--glow);text-decoration:none;white-space:nowrap}
+section{padding:20px 0 4px}
+h2{font-size:30px;margin-bottom:10px}
+.mut{color:var(--mut)}
+.form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 18px var(--shade)}
+@media (min-width:700px){.form{grid-template-columns:1fr 1fr}}
+.form .vol{grid-column:1/-1}
+label{display:grid;gap:6px;font-weight:700}
+label small{font-weight:400;color:var(--mut)}
+select,input[type=number],input[type=text],input[type=date],textarea{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);font-size:16px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #7d0f1f}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px}
+.rij{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.keuze{display:flex;gap:8px}.keuze label{display:flex;gap:6px;align-items:center;font-weight:600;background:var(--deep);border:2px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.voorbeeld{display:grid;gap:18px;margin-top:14px}
+@media (min-width:860px){.voorbeeld{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:start}}
+.voorbeeld figure{margin:0}
+.voorbeeld figcaption{color:var(--mut);font-size:14px;margin-top:6px}
+.certvb svg{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;padding:14px 0}
+details p,details ul{margin:0 0 12px}
+footer{padding:18px 0 40px;text-align:center;color:var(--mut);font-size:14px}
+
+/* ---------- de poster: alles in cqw, zodat hij op elk formaat dezelfde verhoudingen houdt ---------- */
+.posterbak{container-type:inline-size;width:100%}
+.poster{--p:#f4f0e8;--i:#10242a;--a:#b81f33;--a2:#c9962e;width:100cqw;aspect-ratio:210/297;background:var(--p);color:var(--i);display:flex;flex-direction:column;overflow:hidden;
+ border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:Barlow,system-ui,sans-serif;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.poster .beeld{position:relative;height:42%;background:var(--a) center/cover no-repeat}
+.poster .beeld::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,var(--p))}
+.poster .thema{position:absolute;top:3.5cqw;left:4.5cqw;background:var(--a);color:#fff;font:800 2.6cqw/1 'Barlow Condensed',sans-serif;letter-spacing:.3cqw;text-transform:uppercase;padding:1.2cqw 2cqw;border-radius:1cqw;z-index:1}
+.poster .merk{position:absolute;top:3cqw;right:4cqw;display:flex;gap:1.2cqw;align-items:center;background:rgba(255,255,255,.88);color:#10242a;border-radius:99cqw;padding:.8cqw 2cqw .8cqw .8cqw;font:800 2.6cqw/1 'Barlow Condensed',sans-serif;z-index:1}
+.poster .merk img{width:4.6cqw;height:4.6cqw}
+.poster .kern{padding:0 6cqw;margin-top:-6cqw;position:relative;z-index:1;flex:1;display:flex;flex-direction:column}
+.poster .plaats{font:700 3.4cqw/1.1 'Barlow Condensed',sans-serif;letter-spacing:.35cqw;text-transform:uppercase;color:var(--a)}
+.poster h2{font:800 9.4cqw/.95 'Barlow Condensed',sans-serif;margin:.8cqw 0 2cqw;color:var(--i)}
+.poster .teaser{font-size:3.05cqw;line-height:1.38;margin:0 0 2.6cqw}
+.poster .feiten{display:flex;gap:2cqw;flex-wrap:wrap;margin:0 0 3cqw;padding:0;list-style:none}
+.poster .feiten li{border:.35cqw solid var(--a2);border-radius:1.4cqw;padding:1cqw 2cqw;font:700 2.7cqw/1.1 'Barlow Condensed',sans-serif}
+.poster .onder{display:grid;grid-template-columns:1fr 34cqw;gap:4cqw;align-items:end;margin-top:auto;padding-bottom:5cqw}
+.poster .afspraak{display:grid;gap:1.8cqw}
+.poster .afspraak div{border-left:1.1cqw solid var(--a);padding:.4cqw 0 .4cqw 2.2cqw}
+.poster .afspraak b{display:block;font:800 2.3cqw/1 'Barlow Condensed',sans-serif;letter-spacing:.3cqw;text-transform:uppercase;color:var(--a);margin-bottom:.6cqw}
+.poster .afspraak span{display:block;font-size:3.3cqw;line-height:1.2;font-weight:600;min-height:4cqw;white-space:pre-line}
+.poster .afspraak span.leeg{border-bottom:.25cqw dotted var(--i);min-height:5.4cqw}
+.poster .qrvak{background:#fff;border:.6cqw solid var(--a);border-radius:2.4cqw;padding:2cqw;text-align:center;color:#10242a}
+.poster .qrvak svg{display:block;width:100%;height:auto}
+.poster .qrvak b{display:block;font:800 3.6cqw/1 'Barlow Condensed',sans-serif;margin-top:1.2cqw;color:var(--a)}
+.poster .qrvak small{display:block;font-size:1.9cqw;line-height:1.25;margin-top:.6cqw;overflow-wrap:anywhere}
+.poster .voet{background:var(--a);color:#fff;padding:1.8cqw 6cqw;font-size:2.3cqw;display:flex;justify-content:space-between;gap:3cqw}
+.poster .voet span:last-child{text-align:right}
+
+.cert-stapel{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:var(--card);border:2px solid var(--brass);border-radius:12px;padding:10px 16px;font-weight:700;display:none}
+#toast.on{display:block}
+@media print{
+ html.poster-druk body>*:not(main){display:none!important}
+ html.poster-druk main>*:not(#posterdeel){display:none!important}
+ html.poster-druk #posterdeel>*:not(.voorbeeld){display:none!important}
+ html.poster-druk .voorbeeld{display:block;margin:0}
+ html.poster-druk .voorbeeld figure:not(.postervb){display:none}
+ html.poster-druk .voorbeeld figcaption{display:none}
+ html.poster-druk body,html.poster-druk main{background:#fff;margin:0;padding:0;max-width:none}
+ html.poster-druk section{padding:0}
+ html.poster-druk .posterbak{width:var(--pw)}
+ html.poster-druk .poster{border-radius:0;box-shadow:none;height:var(--ph);aspect-ratio:auto}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="img/kompas.svg" alt=""><div><h1>Printpakket</h1><p>Poster en certificaten</p></div><a class="terug" href="./">Alle spellen</a></div></header>
+<main class="wrap">
+  <section>
+    <p>Organiseer je een City Escape met een klas, een jeugdbeweging of de buurt? Hier druk je een <b>poster met QR-code</b> af om het spel aan te kondigen, en <b>certificaten</b> voor wie het spel uitspeelt. Alles gebeurt in je browser: er gaat niets naar een server.</p>
+    <p class="mut">Spelers die het spel uitspelen, vinden op het eindscherm ook zelf een knop <b>Mijn certificaat</b>, met hun eigen punten en tijd. Met de klas? Op <a href="klas.html">Met de klas</a> druk je een QR-code per groep af.</p>
+  </section>
+
+  <section aria-labelledby="h-spel">
+    <h2 id="h-spel">1. Kies het spel</h2>
+    <div class="form">
+      <label class="vol">Spel<select id="spel"><option value="">Even laden…</option></select></label>
+    </div>
+  </section>
+
+  <section id="posterdeel" aria-labelledby="h-poster" hidden>
+    <h2 id="h-poster">2. De poster</h2>
+    <div class="form">
+      <label>Wanneer<input type="text" id="wanneer" placeholder="bv. Woensdag 15 januari, 13.30 uur"><small>Leeg laten geeft een lijn om met de hand in te vullen.</small></label>
+      <label>Waar we afspreken<input type="text" id="waar"><small>Standaard het startpunt van het spel.</small></label>
+      <label>Extra<input type="text" id="extra" placeholder="bv. Breng een opgeladen gsm mee per groep"></label>
+      <label>Wie organiseert<input type="text" id="wie" placeholder="bv. 5de leerjaar, Chiro Sint-Jan"></label>
+      <div class="vol"><b>Formaat</b>
+        <div class="keuze" role="radiogroup" style="margin-top:6px"><label><input type="radio" name="formaat" value="A4" checked> A4</label><label><input type="radio" name="formaat" value="A3"> A3</label></div></div>
+    </div>
+    <div class="rij"><button type="button" class="btn" id="printposter">Print de poster</button><span class="mut">Kies bij het afdrukken het papierformaat <b id="fmt">A4</b>, staand, zonder marges.</span></div>
+    <div class="voorbeeld">
+      <figure class="postervb"><div class="posterbak"><div class="poster" id="poster"></div></div><figcaption>Voorbeeld van de poster</figcaption></figure>
+      <figure class="certvb"><div id="certvb"></div><figcaption>Voorbeeld van het certificaat in de stijl van dit spel</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="certdeel" aria-labelledby="h-cert" hidden>
+    <h2 id="h-cert">3. Certificaten</h2>
+    <div class="form">
+      <label class="vol">Namen <small>Eén naam per lijn (leerlingen of groepen). Elke naam krijgt een eigen certificaat. Plakken uit een klaslijst kan ook.</small><textarea id="namen" placeholder="Groep 1&#10;Groep 2&#10;of: Lotte, Amir en Jens"></textarea></label>
+      <label>Of zoveel lege certificaten<input type="number" id="aantal" min="1" max="60" value="4" inputmode="numeric"><small>Wordt gebruikt als er geen namen staan.</small></label>
+      <label>Datum op het certificaat<input type="date" id="datum"><small>Leeg laten geeft een lijn.</small></label>
+    </div>
+    <div class="rij"><button type="button" class="btn" id="printcert">Print de certificaten</button><span class="mut" id="certuitleg"></span></div>
+    <p class="mut">Niveau, punten, tijd en hints blijven leeg: die vullen de spelers of de begeleider in met de cijfers van het eindscherm.</p>
+  </section>
+
+  <section aria-labelledby="h-tips">
+    <h2 id="h-tips">Tips</h2>
+    <details><summary>De poster afdrukken</summary>
+      <p>De poster wordt even groot als het papier. Kies in het afdrukvenster het juiste formaat (A4 of A3), zet de marges op <b>Geen</b> en vink <b>Achtergrondafbeeldingen</b> aan als je die keuze ziet. Een PDF maken kan ook: kies <b>Opslaan als PDF</b> als printer.</p></details>
+    <details><summary>Werkt de QR-code ook in de app?</summary>
+      <p>De QR-code opent het spel in de browser van de gsm. Wie de City Escape-app heeft, kan de link ook plakken bij <b>Spel toevoegen</b>.</p></details>
+    <details><summary>Certificaten op het eindscherm</summary>
+      <p>Op het eindscherm van elk spel staat <b>Mijn certificaat</b>. Daar vullen de spelers hun naam in, en het certificaat toont het spel, de datum, het niveau, de punten, de tijd en de hints. Ze kunnen het afdrukken, als PDF bewaren of als afbeelding opslaan. In de app lukt afdrukken niet: daar maken ze een schermafbeelding.</p></details>
+  </section>
+</main>
+<footer>City Escape · Barlow-lettertype onder SIL Open Font License · QR-codes met qrcode-generator (MIT)</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="klas/qrcode.js"></script>
+<script src="print/certificaat.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const basis = new URL('./', location.href).href;
+let INFO = {}, START = {}, VERSIE = '';
+const qr = txt => { const q = qrcode(0, 'M'); q.addData(txt); q.make(); return q.createSvgTag({cellSize: 4, margin: 0, scalable: true}); };
+CERT.css();
+
+async function laad() {
+  try {
+    const t = await (await fetch('index.html', {cache: 'no-cache'})).text();
+    const m = /const SPELLEN=(\[[\s\S]*?\n\]);/.exec(t), v = /const VERSIE='([^']*)'/.exec(t);
+    if (m) new Function('return ' + m[1])().forEach(s => { INFO[s.slug] = s; });
+    if (v) VERSIE = v[1];
+  } catch (e) {}
+  try { const d = await (await fetch('klas/spellen.json', {cache: 'no-cache'})).json(); Object.keys(d).forEach(k => { const r = d[k].rooms && d[k].rooms[0]; if (r) START[k] = r.n; }); } catch (e) {}
+  const per = {};
+  Object.values(INFO).forEach(s => { (per[s.theme] = per[s.theme] || []).push(s); });
+  $('#spel').innerHTML = '<option value="">Kies een spel…</option>' + Object.keys(per).map(t => `<optgroup label="${esc(t)}">${per[t].map(s => `<option value="${esc(s.slug)}">${esc(s.town + ' · ' + s.title)}</option>`).join('')}</optgroup>`).join('');
+  const q = new URLSearchParams(location.search);
+  if (q.get('spel') && INFO[q.get('spel')]) $('#spel').value = q.get('spel');
+  kies();
+}
+
+function kies() {
+  const s = INFO[$('#spel').value];
+  $('#posterdeel').hidden = $('#certdeel').hidden = !s;
+  if (!s) return;
+  $('#waar').value = START[s.slug] ? START[s.slug] + ', ' + s.town.split(',')[0] : s.town;
+  history.replaceState(null, '', '?spel=' + s.slug);
+  teken();
+}
+
+function teken() {
+  const s = INFO[$('#spel').value]; if (!s) return;
+  const T = CERT.thema(s.id), P = $('#poster');
+  P.style.setProperty('--p', T.paper); P.style.setProperty('--i', T.ink); P.style.setProperty('--a', T.acc); P.style.setProperty('--a2', T.acc2);
+  const url = basis + 'spellen/' + s.slug + '.html', kort = url.replace(/^https?:\/\//, '');
+  const regel = (lbl, v) => `<div><b>${lbl}</b><span class="${v ? '' : 'leeg'}">${esc(v)}</span></div>`;
+  const wie = $('#wie').value.trim(), extra = $('#extra').value.trim();
+  P.innerHTML = `<div class="beeld" style="background-image:url('img/kaft/${esc(s.slug)}-dag.jpg?v=${esc(VERSIE)}')"><span class="thema">${esc(s.theme)}</span><span class="merk"><img src="img/kompas.svg" alt="">City Escape</span></div>
+    <div class="kern"><div class="plaats">${esc(s.town)}</div><h2>${esc(s.title)}</h2><p class="teaser">${esc(s.teaser)}</p>
+    <ul class="feiten"><li>${esc(s.posten)}</li><li>${esc(s.km)} wandelen</li><li>${esc(s.duur)}</li></ul>
+    <div class="onder"><div class="afspraak">${regel('Wanneer', $('#wanneer').value.trim())}${regel('Waar we afspreken', $('#waar').value.trim())}${extra ? regel('Meebrengen of weten', extra) : ''}</div>
+    <div class="qrvak">${qr(url)}<b>Scan en speel</b><small>${esc(kort)}</small></div></div></div>
+    <div class="voet"><span>${wie ? 'Een activiteit van ' + esc(wie) : 'Gratis, zonder account. Eén gsm per groep.'}</span><span>Speel in groep, met een gsm en goede schoenen</span></div>`;
+  $('#certvb').innerHTML = CERT.svg({id: s.id, titel: s.title, plaats: s.town, beeld: 'img/kaft/' + s.slug + '-dag.jpg?v=' + VERSIE, naam: 'Naam van het team', leeg: true});
+  const fmt = document.querySelector('input[name=formaat]:checked').value; $('#fmt').textContent = fmt;
+  const n = namen();
+  $('#certuitleg').textContent = n.length ? n.length + ' certificaten, één per naam.' : (Math.max(1, Math.min(60, +$('#aantal').value || 1))) + ' lege certificaten.';
+}
+const namen = () => $('#namen').value.split(/\n/).map(x => x.trim()).filter(Boolean).slice(0, 60);
+
+function printPoster() {
+  const fmt = document.querySelector('input[name=formaat]:checked').value, A3 = fmt === 'A3';
+  const st = document.getElementById('posterpagina') || document.head.appendChild(Object.assign(document.createElement('style'), {id: 'posterpagina'}));
+  st.textContent = `@page{size:${fmt} portrait;margin:0}:root{--pw:${A3 ? 297 : 210}mm;--ph:${A3 ? 419 : 296}mm}`;
+  document.documentElement.classList.add('poster-druk');
+  const klaar = () => { document.documentElement.classList.remove('poster-druk'); st.textContent = ''; removeEventListener('afterprint', klaar); };
+  addEventListener('afterprint', klaar);
+  setTimeout(() => { print(); setTimeout(klaar, 1500); }, 60);
+}
+
+function printCert() {
+  const s = INFO[$('#spel').value]; if (!s) return;
+  const n = namen(), lijst = n.length ? n : Array.from({length: Math.max(1, Math.min(60, +$('#aantal').value || 1))}, () => '');
+  const d = $('#datum').value, datum = d ? new Date(d + 'T12:00').toLocaleDateString('nl-BE', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+  let stapel = document.querySelector('.cert-stapel');
+  if (!stapel) { stapel = document.createElement('div'); stapel.className = 'cert-stapel'; document.body.appendChild(stapel); }
+  const beeld = 'img/kaft/' + s.slug + '-dag.jpg?v=' + VERSIE;
+  stapel.innerHTML = '<div class="cert-in">' + lijst.map(naam => '<div class="cert-blad">' + CERT.svg({id: s.id, titel: s.title, plaats: s.town, beeld, naam, datum, leeg: true}) + '</div>').join('') + '</div>';
+  // wachten tot het beeld geladen is, anders blijft het vak leeg op papier
+  const im = new Image(); im.onload = im.onerror = () => CERT.drukAf(stapel); im.src = beeld;
+}
+
+$('#spel').addEventListener('change', kies);
+['wanneer', 'waar', 'extra', 'wie', 'namen', 'aantal'].forEach(id => $('#' + id).addEventListener('input', teken));
+document.querySelectorAll('input[name=formaat]').forEach(r => r.addEventListener('change', teken));
+$('#printposter').addEventListener('click', printPoster);
+$('#printcert').addEventListener('click', printCert);
+laad();
+</script>
+</body>
+</html>
